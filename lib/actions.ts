@@ -183,7 +183,9 @@ async function processRequest(
     const hash = digest(action + address);
     await transaction(async (q) => {
       await q("DELETE FROM attempts WHERE expires<?", [now()]);
-      await q("DELETE FROM tickets WHERE expires<?", [now()]);
+      await q("DELETE FROM tickets WHERE expires<? AND kind<>'demo-expiry'", [
+        now(),
+      ]);
       const [r] = await q(
         "INSERT INTO attempts VALUES(?,1,?) ON CONFLICT(keyhash) DO UPDATE SET hits=attempts.hits+1 RETURNING hits",
         [hash, new Date(Date.now() + 600000).toISOString()],
@@ -296,6 +298,30 @@ async function processRequest(
       return { session: "" };
     }
     if (demo && action === "state" && !t) {
+      // Reap only explicitly marked samples. Each new visit processes a small
+      // batch in its own workspace scope, even after the owner logged out.
+      const cutoff = now();
+      const expired = await q(
+        "SELECT org FROM tickets WHERE kind='demo-expiry' AND expires<=? ORDER BY expires,org LIMIT 3",
+        [cutoff],
+      );
+      for (const { org } of expired) {
+        await scope(q, org);
+        const [row] = await q("SELECT state FROM organizations WHERE id=?", [
+          org,
+        ]);
+        if (!row || JSON.parse(row.state).demo !== true) continue;
+        const active = await q(
+          "SELECT 1 FROM tickets WHERE org=? AND expires>? LIMIT 1",
+          [org, cutoff],
+        );
+        if (active.length) continue;
+        await q("DELETE FROM files WHERE org=?", [org]);
+        await q("DELETE FROM factors WHERE org=?", [org]);
+        await q("DELETE FROM accounts WHERE org=?", [org]);
+        await q("DELETE FROM tickets WHERE org=?", [org]);
+        await q("DELETE FROM organizations WHERE id=?", [org]);
+      }
       const org = uid(),
         w = sample(today);
       await scope(q, org);
@@ -306,6 +332,7 @@ async function processRequest(
         "p0",
         w.people[0].email,
       ]);
+      await ticket(q, org, "p0", "demo-expiry");
       return {
         session: await ticket(q, org, "p0"),
         view: visible(w, w.people[0], org, ""),

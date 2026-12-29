@@ -8,6 +8,8 @@ import { available, bill, iso, add } from "../lib/model";
 
 process.env.INSIGHT_DATA = mkdtempSync(join(tmpdir(), "insight-tests-"));
 delete process.env.DATABASE_URL;
+delete process.env.POSTGRES_URL;
+delete process.env.VERCEL;
 delete process.env.RESEND_API_KEY;
 delete process.env.STRIPE_SECRET_KEY;
 const request = (
@@ -142,6 +144,12 @@ test("company and demo isolation across resource actions", async () => {
   await assert.rejects(request(a, "state", {}, true));
   const demo = await request("", "state", {}, true);
   await assert.rejects(get(demo.session!));
+  const second = await request("", "state", {}, true);
+  assert.ok(demo.view?.org);
+  assert.notEqual(demo.view?.org, second.view?.org);
+  const reset = await request(demo.session!, "reset", {}, true);
+  assert.equal(reset.view?.org, demo.view?.org);
+  assert.equal(reset.view?.people.filter((p) => !p.archived).length, 128);
   assert.equal(demo.view?.people.filter((p) => !p.archived).length, 128);
 });
 test("employee permissions, assigned manager approval and calendars", async () => {
@@ -615,4 +623,36 @@ test("task board scopes assignments, rejects stale writes and syncs progress", a
   assert.equal((await get(b.s)).board!.length, 0);
   await request(s, "board.restore", { id, version: 7 });
   assert.equal((await get(b.s)).board!.length, 1);
+});
+
+import { transaction } from "../lib/storage";
+test("expired samples are removed while active and private workspaces survive", async () => {
+  const privateOwner = await owner("Retained");
+  const first = await request("", "state", {}, true);
+  const second = await request("", "state", {}, true);
+  await transaction(async (q) => {
+    await q("UPDATE tickets SET expires='' WHERE org=?", [first.view!.org]);
+    await q(
+      "UPDATE tickets SET expires='' WHERE org=? AND kind='demo-expiry'",
+      [second.view!.org],
+    );
+  });
+  await request("", "state", {}, true);
+  await transaction(async (q) => {
+    assert.equal(
+      (await q("SELECT id FROM organizations WHERE id=?", [first.view!.org]))
+        .length,
+      0,
+    );
+    assert.equal(
+      (await q("SELECT org FROM accounts WHERE org=?", [first.view!.org]))
+        .length,
+      0,
+    );
+  });
+  assert.equal(
+    (await request(second.session!, "state", {}, true)).view?.org,
+    second.view!.org,
+  );
+  assert.equal((await get(privateOwner)).demo, false);
 });

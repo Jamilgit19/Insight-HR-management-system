@@ -48,25 +48,41 @@ const pgQuery =
       )
     ).rows;
   };
+function databaseUrl() {
+  return process.env.DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim();
+}
 export async function transaction<T>(fn: (q: Query) => Promise<T>): Promise<T> {
-  if (process.env.DATABASE_URL) {
+  const connectionString = databaseUrl();
+  if (connectionString) {
+    const host = new URL(connectionString).hostname;
+    const managed =
+      host.endsWith(".supabase.co") || host.endsWith(".supabase.com");
     const pool = (db.pool ??= new Pool({
-      connectionString: process.env.DATABASE_URL,
-      max: 8,
+      connectionString,
+      max: 2,
+      connectionTimeoutMillis: 10000,
+      idleTimeoutMillis: 10000,
     }));
-    await (db.ready ??= pool.query(
-      schema +
-        ["organizations", "files"]
-          .map((t) => {
-            const col = t === "organizations" ? "id" : "org";
-            return `ALTER TABLE ${t} ENABLE ROW LEVEL SECURITY; ALTER TABLE ${t} FORCE ROW LEVEL SECURITY;
+    if (!managed)
+      await (db.ready ??= pool.query(
+        schema +
+          ["organizations", "files"]
+            .map((t) => {
+              const col = t === "organizations" ? "id" : "org";
+              return `ALTER TABLE ${t} ENABLE ROW LEVEL SECURITY; ALTER TABLE ${t} FORCE ROW LEVEL SECURITY;
    DO $$ BEGIN CREATE POLICY org_guard ON ${t} USING (${col} = current_setting('app.org',true)) WITH CHECK (${col}=current_setting('app.org',true)); EXCEPTION WHEN duplicate_object THEN NULL; END $$;`;
-          })
-          .join(""),
-    ));
+            })
+            .join(""),
+      ));
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
+      // The Supabase schema is provisioned separately. Never run workspace
+      // queries as the integration's privileged login, even on pooled connections.
+      if (managed) {
+        await client.query("SET LOCAL ROLE insight_app");
+        await client.query("SET LOCAL search_path = pg_catalog, public");
+      }
       const value = await fn(pgQuery(client));
       await client.query("COMMIT");
       return value;
@@ -76,6 +92,12 @@ export async function transaction<T>(fn: (q: Query) => Promise<T>): Promise<T> {
     } finally {
       client.release();
     }
+  }
+  if (process.env.VERCEL === "1") {
+    throw new Fault(
+      "Workspace database connection is missing. Configure DATABASE_URL or POSTGRES_URL and redeploy.",
+      503,
+    );
   }
   const dir = process.env.INSIGHT_DATA || path.join(process.cwd(), ".data");
   if (!db.sqlite) {
@@ -107,15 +129,14 @@ export async function transaction<T>(fn: (q: Query) => Promise<T>): Promise<T> {
   }
 }
 export async function scope(q: Query, org: string) {
-  if (process.env.DATABASE_URL)
-    await q("SELECT set_config('app.org', ?, true)", [org]);
+  if (databaseUrl()) await q("SELECT set_config('app.org', ?, true)", [org]);
 }
 export async function read(q: Query, org: string): Promise<Workspace> {
   await scope(q, org);
   const row = (
     await q(
       "SELECT state FROM organizations WHERE id=?" +
-        (process.env.DATABASE_URL ? " FOR UPDATE" : ""),
+        (databaseUrl() ? " FOR UPDATE" : ""),
       [org],
     )
   )[0];

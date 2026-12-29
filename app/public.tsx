@@ -226,9 +226,12 @@ export function Home({ today }: { today: string }) {
                 </a>
                 <a className="demoLink" href="/demo">
                   <CirclePlay />
-                  View demo
+                  Explore live demo
                 </a>
               </div>
+              <small>
+                Try the demo with 128 fictional employees. No signup required.
+              </small>
             </div>
           </div>
           <Preview today={today} />

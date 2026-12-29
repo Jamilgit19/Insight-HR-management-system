@@ -16,6 +16,8 @@ const server = spawn(
     env: {
       ...process.env,
       DATABASE_URL: "",
+      POSTGRES_URL: "",
+      VERCEL: "",
       APP_URL: base,
       INSIGHT_DATA: folder,
       RESEND_API_KEY: "",

@@ -144,3 +144,11 @@ Open [Tasks](http://127.0.0.1:3210/demo/tasks) to see the five stages of work. O
 - Reload if a teammate saved a newer version. A stale edit cannot overwrite it. Task assignment is in-app only and does not send SMS or email.
 
 Run `node tests/tasks.cjs` with Chrome installed and the local preview running for an end-to-end demo check.
+
+### Insight HR on Vercel with Supabase
+
+Set APP_URL to the deployed HTTPS origin without a trailing slash. The Node backend reads DATABASE_URL first and falls back to POSTGRES_URL. Use a pooled Supabase connection with TLS. Keep credentials server-side. Vercel requires one of these variables and never falls back to a local SQLite file.
+
+The Supabase path expects the six existing tables in public, owned by insight_app, with forced row security. The login must be insight_app or permitted to SET ROLE insight_app. Every transaction switches to this role before application queries. Prefer a dedicated restricted login. Supabase deployments skip automatic schema creation. Other PostgreSQL hosts retain the original bootstrap behavior.
+
+Open /demo in two independent browser profiles to try separate copies of the 128-employee company. Reset restores the current sample. New demo workspaces receive a seven-day expiry marker. New demo visits remove up to three expired marked samples at a time, skipping workspaces that still have valid tickets. This is traffic-driven cleanup, so inactive deployments may retain old samples longer.
