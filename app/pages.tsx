@@ -26,12 +26,15 @@ import {
   Submit,
   saveAs,
 } from "./ui";
+import { Tasks } from "./tasks";
 import { HRCalendar } from "./calendar";
 import { Recruiting } from "./recruiting";
 import { Dashboard, Heading, People } from "./dashboard";
 export function Pages() {
   const { page, w, admin, owner, open, me, active, today, go } = useHR();
   switch (page) {
+    case "tasks":
+      return <Tasks />;
     case "calendar":
       return <HRCalendar />;
     case "recruiting":

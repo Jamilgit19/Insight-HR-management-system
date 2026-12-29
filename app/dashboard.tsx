@@ -9,6 +9,7 @@ import {
   Building2,
   CalendarDays,
   CalendarRange,
+  ListChecks,
   ChartNoAxesCombined,
   ChevronDown,
   ChevronLeft,
@@ -38,6 +39,7 @@ export const pages = [
   ["employees", "Employees", UsersRound],
   ["onboarding", "Onboarding", UserRoundPlus],
   ["leave", "Leave", CalendarDays],
+  ["tasks", "Tasks", ListChecks],
   ["calendar", "Calendar", CalendarRange],
   ["attendance", "Attendance", Clock3],
   ["documents", "Documents", FolderClosed],
@@ -113,11 +115,11 @@ export function Shell({ children }: { children: ReactNode }) {
             Search...<kbd>⌘ K</kbd>
           </button>
           <h5>Main</h5>
-          {nav(0, 9)}
+          {nav(0, 10)}
           {admin && (
             <>
               <h5>Manage</h5>
-              {nav(9, pages.length)}
+              {nav(10, pages.length)}
             </>
           )}
         </div>

@@ -556,6 +556,14 @@ function EventPanel({
                   onClick={() => {
                     dismiss();
                     go(e.source!);
+                    if (e.taskId)
+                      history.replaceState(
+                        {},
+                        "",
+                        location.pathname +
+                          "?task=" +
+                          encodeURIComponent(e.taskId),
+                      );
                   }}
                 >
                   Open {e.source}

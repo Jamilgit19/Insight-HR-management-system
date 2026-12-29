@@ -17,6 +17,7 @@ export type Slot = {
   end: string;
   place: string;
   attendees: string[];
+  taskId?: string;
   source?: string;
   sample?: boolean;
   all?: boolean;
@@ -51,6 +52,7 @@ export function collect(w: View, today: string) {
     source: string,
     person?: string,
     place = "",
+    taskId?: string,
   ) {
     if (start && end)
       items.push({
@@ -62,6 +64,7 @@ export function collect(w: View, today: string) {
         source,
         attendees: person ? [person] : [],
         place,
+        taskId,
         all: true,
       });
   }
@@ -84,6 +87,11 @@ export function collect(w: View, today: string) {
     .filter((g) => g.progress < 100)
     .forEach((g) =>
       all(g.name, "Goal due", g.due, g.due, "performance", g.person),
+    );
+  w.board
+    ?.filter((t) => !t.archived && t.phase !== "Done")
+    .forEach((t) =>
+      all(t.title, "Task due", t.due, t.due, "tasks", t.owner, "", t.id),
     );
   w.flows.forEach((f) =>
     f.tasks

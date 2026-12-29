@@ -1,0 +1,587 @@
+.tk {
+  --tkLine: #e5e8ed;
+  min-width: 0;
+}
+.tk small,
+.tkPanel small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.tk .heading small {
+  display: block;
+  margin-top: 5px;
+}
+.tk :is(button, span) svg,
+.tkPanel svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.tkStats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.tkStats button {
+  display: grid;
+  justify-items: start;
+  justify-content: start;
+  padding: 16px 18px;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--surface-shadow);
+}
+.tkStats button:hover,
+.tkCard:hover {
+  background: #fff;
+  border-color: #cbd2da;
+  box-shadow: 0 5px 15px #1c25440b;
+}
+.tkStats span,
+.tkMeta,
+.tkBottom,
+.tkBottom > span,
+.tkArea,
+.tkProgress,
+.tkToolbar,
+.tkFilters,
+.tkTabs,
+.tkSearch,
+.tkStage,
+.tkLaneHead,
+.tkInfo,
+.tkHistory,
+.tkPanelHead,
+.tkAdmin,
+.tkComment,
+.tkUndo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.tkStats span {
+  font-weight: 520;
+  color: #434b59;
+}
+.tkStats strong {
+  font: 680 26px var(--display);
+  letter-spacing: -0.045em;
+}
+.tkStats small {
+  font-weight: 430;
+}
+.tkLate {
+  color: #c3362e;
+}
+.tkToolbar,
+.tkFilters {
+  margin: 18px 0 14px;
+  flex-wrap: wrap;
+}
+.tkToolbar button,
+.tkFilters button,
+.tkFilters select {
+  font-size: 12px;
+  min-height: 34px;
+  padding: 7px 10px;
+}
+.tkTabs {
+  gap: 1px;
+  padding: 3px;
+  border-radius: 9px;
+  background: #edeff2;
+  max-width: 100%;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.tkTabs:first-child {
+  margin-right: auto;
+}
+.tkTabs button {
+  border: 1px solid transparent;
+  background: none;
+  color: #535b69;
+  padding: 6px 10px;
+  min-height: 29px;
+  box-shadow: none;
+  border-radius: 7px;
+}
+.tkTabs button[aria-pressed="true"] {
+  background: white;
+  border-color: #e2e5e9;
+  color: var(--ink);
+  box-shadow: 0 1px 2px #1a24340b;
+}
+.tkToolbar .tkSearch {
+  background: #fff;
+  border: 1px solid var(--tkLine);
+  border-radius: 9px;
+  padding-left: 9px;
+  width: 175px;
+  gap: 0;
+  color: var(--muted);
+}
+.tkSearch input {
+  height: 33px;
+  min-height: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-size: 12px;
+  padding: 7px;
+  min-width: 0;
+}
+.tkSearch:focus-within {
+  outline: 2px solid #ffc7a8;
+}
+.tkFilters {
+  margin: 0 0 14px;
+}
+.tkFilters select {
+  max-width: 190px;
+  width: auto;
+  height: 34px;
+}
+.tkFilters svg {
+  width: 15px;
+  color: var(--muted);
+}
+.tkBoard {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(188px, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #c5cbd4 transparent;
+  scroll-snap-type: x proximity;
+}
+.tkLane {
+  scroll-snap-align: start;
+  min-width: 0;
+  background: #f0f2f5;
+  border: 1px solid #e9ebef;
+  border-radius: 14px;
+  padding: 9px;
+  min-height: 320px;
+}
+.tkLane.tkOver {
+  background: color-mix(in srgb, var(--lane) 10%, white);
+  border-color: var(--lane);
+}
+.tkLaneHead {
+  padding: 0 3px;
+  font-weight: 600;
+  font-size: 13px;
+  min-height: 26px;
+}
+.tkLaneHead > i,
+.tkStage > i {
+  background: var(--lane);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.tkLaneHead span {
+  color: #5c6471;
+  font-size: 11px;
+  font-weight: 500;
+}
+.tkLaneHead button {
+  margin-left: auto;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 4px;
+  min-height: 24px;
+  color: #68717d;
+}
+.tkLaneHead button:hover {
+  background: #fff;
+}
+.tkLine,
+.tkProgress > span {
+  background: #e0e4ea;
+  overflow: hidden;
+  border-radius: 5px;
+  height: 3px;
+}
+.tkLine {
+  margin: 7px 2px 11px;
+}
+.tkLine span,
+.tkProgress i {
+  display: block;
+  height: 100%;
+  background: var(--lane, var(--orange));
+  border-radius: 10px;
+}
+.tkCard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  white-space: normal;
+  text-align: left;
+  border: 1px solid #e6e8ec;
+  background: #fff;
+  border-radius: 11px;
+  margin-bottom: 9px;
+  padding: 13px 12px;
+  width: 100%;
+  box-shadow: 0 2px 4px #151c2c05;
+  color: var(--ink);
+  font-size: 12px;
+  min-width: 0;
+}
+.tkCard[draggable="true"] {
+  cursor: grab;
+}
+.tkCard[draggable="true"]:active {
+  cursor: grabbing;
+}
+.tkDragging {
+  opacity: 0.4;
+}
+.tkCard img {
+  pointer-events: none;
+}
+.tkMeta,
+.tkBottom,
+.tkPanelHead {
+  justify-content: space-between;
+}
+.tkArea {
+  font-size: 11.5px;
+  font-weight: 550;
+  gap: 5px;
+}
+.tkArea i {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 6px;
+  color: #fff;
+}
+.tk .tkArea i svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.1;
+}
+.tkPriority {
+  font-size: 10px;
+  line-height: 17px;
+  border-radius: 5px;
+  padding: 0 6px;
+  background: #f0f2f5;
+  color: #556074;
+}
+.tkPriority.High {
+  color: #b03925;
+  background: #ffebe6;
+}
+.tkPriority.Medium {
+  color: #865916;
+  background: #fff4d9;
+}
+.tkCard strong {
+  font: 650 14px/1.42 var(--display);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.tkBottom,
+.tkProgress,
+.tkStage {
+  font-weight: 480;
+  color: #626c7b;
+  font-size: 11.5px;
+}
+.tkBottom span {
+  gap: 5px;
+}
+.tkProgress span {
+  flex: 1;
+  height: 4px;
+  background: #eef0f3;
+}
+.tk .tkProgress svg,
+.tk .tkBottom svg {
+  width: 13px;
+  height: 13px;
+}
+.tkBottom {
+  border-top: 1px solid #f1f2f4;
+  padding-top: 10px;
+}
+.tkAdd {
+  width: 100%;
+  background: transparent;
+  border: 1px dashed #ced3dc;
+  font-size: 12px;
+  color: #656d78;
+}
+.tkList .tkCard {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 0.65fr 0.8fr 1.45fr;
+  align-items: center;
+  gap: 22px;
+  padding: 13px 17px;
+}
+.tkList .tkBottom {
+  border: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.tkEmpty {
+  text-align: center;
+  margin: 26px auto;
+  color: var(--muted);
+}
+.tkEmpty button {
+  margin-left: 12px;
+}
+.tkUndo {
+  position: fixed;
+  z-index: 80;
+  bottom: 82px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a1e26;
+  color: #fff;
+  border-radius: 11px;
+  padding: 8px 14px;
+  box-shadow: 0 8px 30px #0002;
+  white-space: nowrap;
+}
+.tkUndo button {
+  color: #ffb18b;
+  background: none;
+  border: 0;
+  min-height: 30px;
+  padding: 4px;
+}
+.tkPanel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  height: 100dvh;
+  max-height: none;
+  width: min(470px, 100vw);
+  max-width: 100%;
+  border: 0;
+  padding: 0 24px 40px;
+  color: var(--ink);
+  box-shadow: -12px 0 55px #1720321c;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.tkPanel::backdrop {
+  background: #18202d42;
+  backdrop-filter: blur(2px);
+}
+.tkPanelHead {
+  position: sticky;
+  top: 0;
+  padding: 18px 0;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 21px;
+  z-index: 1;
+  font-size: 16px;
+}
+.tkPanelHead button {
+  padding: 7px;
+  min-height: 32px;
+}
+.tkPanel h2 {
+  font: 680 23px/1.35 var(--display);
+  margin: 15px 0;
+}
+.tkPanel h3 {
+  font-size: 14px;
+  margin: 24px 0 12px;
+}
+.tkPanel p {
+  white-space: pre-wrap;
+  color: #525b68;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+.tkPanel label,
+.tkForm {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 540;
+  min-width: 0;
+}
+.tkForm {
+  gap: 17px;
+}
+.tkForm > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.tkPanel :is(input, textarea, select) {
+  font-size: 13px;
+  font-weight: 430;
+  width: 100%;
+  min-width: 0;
+}
+.tkPanel textarea {
+  resize: vertical;
+}
+.tkInfo {
+  margin: 14px 0 20px;
+  font-size: 13px;
+}
+.tkInfo span:last-child {
+  margin-left: auto;
+}
+.tkPanel label.tkStep {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  font-weight: 450;
+  cursor: pointer;
+  padding: 5px 0;
+}
+.tkStep:has(:checked) {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.tkPanel .tkStep input {
+  accent-color: var(--orange);
+  height: 16px;
+  width: 16px;
+  min-height: 0;
+  flex-shrink: 0;
+}
+.tkAdmin {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.tkComment {
+  margin-bottom: 18px;
+}
+.tkHistory {
+  align-items: flex-start;
+  margin: 14px 0;
+  gap: 10px;
+  font-size: 12px;
+}
+.tkHistory small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+}
+.tkHistory p {
+  margin: 4px 0;
+  font-size: 13px;
+}
+.tkHistory > div {
+  min-width: 0;
+}
+.tkNote {
+  background: var(--paper);
+  padding: 10px;
+  border-radius: 8px;
+}
+.tkPanel [role="alert"] {
+  position: sticky;
+  bottom: 0;
+  background: #fff2ee;
+  color: #a63722;
+  padding: 10px;
+}
+@keyframes tkSlide {
+  from {
+    opacity: 0;
+    transform: translateX(35px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tkPanel[open] {
+    animation: tkSlide 0.2s ease-out;
+  }
+  .tkLine span,
+  .tkProgress i {
+    transition: width 0.2s ease;
+  }
+  .tkCard:hover {
+    translate: 0 -1px;
+  }
+}
+@media (max-width: 1250px) {
+  .tkList .tkCard {
+    grid-template-columns: 1fr 1.5fr 0.7fr 1fr;
+    gap: 14px;
+  }
+  .tkList .tkProgress {
+    display: none;
+  }
+  .tkToolbar .tkTabs:first-child {
+    width: 100%;
+  }
+}
+@media (max-width: 860px) {
+  .tkStats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .tkStats button {
+    padding: 11px;
+    min-width: 0;
+  }
+  .tkStats small {
+    font-size: 10px;
+  }
+  .tkStats strong {
+    font-size: 22px;
+  }
+  .tkList .tkCard {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .tkList .tkProgress {
+    display: flex;
+  }
+  .tkList .tkBottom {
+    border-top: 1px solid var(--line);
+    padding-top: 9px;
+  }
+  .tkToolbar .tkSearch {
+    flex: 1;
+    min-width: 90px;
+  }
+  .tkTabs button {
+    padding-inline: 7px;
+  }
+  .tkToolbar {
+    gap: 6px;
+  }
+  .tkBoard {
+    grid-template-columns: repeat(5, minmax(245px, 83%));
+  }
+  .tkFilters select {
+    max-width: 100%;
+    flex: 1 1 125px;
+  }
+  .tkPanel {
+    padding-inline: 18px;
+  }
+  .tk .heading small {
+    display: none;
+  }
+  .tkStats span {
+    font-size: 12px;
+  }
+  .tk .heading .actions button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+}
