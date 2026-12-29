@@ -183,7 +183,9 @@ export function Shell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </header>
-        <div className="mainBody">{children}</div>
+        <div className="mainBody" key={page}>
+          {children}
+        </div>
       </main>
       <nav className="bottomNav">
         {[
@@ -349,6 +351,7 @@ function Trend() {
             />
           ))}
           <path
+            className="seriesFill"
             d={line(current, max) + " L600 145 L0 145 Z"}
             fill="url(#fill)"
           />
@@ -360,6 +363,8 @@ function Trend() {
             vectorEffect="non-scaling-stroke"
           />
           <path
+            className="currentSeries"
+
             d={line(current, max)}
             fill="none"
             stroke="#ff5b19"
@@ -435,6 +440,7 @@ function TimeOff() {
             key={i}
             onMouseEnter={() => hover(i)}
             style={{
+              ["--order" as string]: i,
               height: Math.max(2, (n / Math.max(1, ...counts)) * 100) + "%",
               opacity: n ? 1 : 0.15,
             }}

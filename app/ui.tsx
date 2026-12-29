@@ -1,5 +1,6 @@
 "use client";
 import {
+  useId,
   createContext,
   useContext,
   useEffect,
@@ -65,30 +66,28 @@ export type Context = {
 export const HR = createContext<Context>(null!);
 export const useHR = () => useContext(HR);
 export function Logo() {
+  const gradient = useId();
   return (
     <a href="/" className="logo" aria-label="Insight home">
       <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="40"
+        height="40"
         viewBox="0 0 40 40"
-        width="37"
-        height="37"
-        fill="none"
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id="logoPaint" x2="0" y2="1">
-            <stop stopColor="#ffead5" />
-            <stop offset="1" stopColor="#ffb170" />
+          <linearGradient id={gradient} x1="0" y1="0" x2="0.4" y2="1">
+            <stop stopColor="#ff661d" />
+            <stop offset="1" stopColor="#ff4d10" />
           </linearGradient>
         </defs>
-        <rect width="40" height="40" rx="9" fill="url(#logoPaint)" />
-        <path d="M5 21a15 15 0 1 1 30 0Z" fill="#ff660a" />
-        <circle cx="20" cy="20" r="6" fill="#fff6e8" />
-        <circle cx="20" cy="20" r="3.7" fill="#211e1b" />
+        <rect width="40" height="40" rx="11" fill={"url(#" + gradient + ")"} />
+        <circle className="sun" cx="20" cy="11.9" r="5.1" fill="#fff" />
         <path
-          d="M5 23.4h9m12 0h9M5 27.4h30M5 31.4h30M7 35h26"
-          stroke="#ff690d"
-          strokeWidth="2.4"
-          strokeLinecap="round"
+          className="wing"
+          fill="white"
+          d="M5.8 14.6C11.8 14.7 16.9 18.1 20 23.1C23.1 18.1 28.2 14.7 34.2 14.6V20.9C28.1 21.4 23.5 26.3 23.2 32.9H16.8C16.5 26.3 11.9 21.4 5.8 20.9Z"
         />
       </svg>
       <span>

@@ -4,6 +4,7 @@ import "./style.css";
 import "./responsive.css";
 import "./recruiting.css";
 import "./screening.css";
+import "./refinements.css";
 export const metadata = {
   title: "Insight — HR for growing teams",
   description:
