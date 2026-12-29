@@ -1,4 +1,6 @@
 import { randomUUID as uid } from "node:crypto";
+import { folderId, callStates } from "./screening";
+import { driveReady } from "./drive";
 import { z } from "zod";
 import type { Workspace, Person } from "./model";
 import { check, Fault, type Query, read, save, transaction } from "./storage";
@@ -37,7 +39,10 @@ export function hiringView(w: Workspace, me: Person) {
   const candidates = h.candidates
     .filter((c) => meetings.some((m) => m.candidate === c.id))
     .map((c) => ({
-      ...c,
+      id: c.id,
+      name: c.name,
+      job: c.job,
+      added: c.added,
       email: "",
       cv: "",
       filename: "",
@@ -49,7 +54,13 @@ export function hiringView(w: Workspace, me: Person) {
     candidates,
     jobs: h.jobs
       .filter((j) => candidates.some((c) => c.job === j.id))
-      .map((j) => ({ ...j, required: [], preferred: [] })),
+      .map((j) => ({
+        id: j.id,
+        title: j.title,
+        closed: j.closed,
+        required: [],
+        preferred: [],
+      })),
     messages: [],
     team: h.team.filter((t) => t.person === me.id),
   };
@@ -100,6 +111,29 @@ export async function changeHiring(
   }
   check(admin);
   switch (action) {
+    case "hire.folder": {
+      const j = h.jobs.find((j) => j.id === v.id && !j.closed);
+      check(
+        j && !w.demo && driveReady(org),
+        "Drive is not enabled for this workspace.",
+        403,
+      );
+      const value = z.string().trim().max(700).parse(v.folder);
+      const id = folderId(value);
+      check(!value || id, "Paste a Google Drive folder URL or ID.", 400);
+      j.folder = id;
+      log((id ? "Connected" : "Disconnected") + " Drive folder · " + j.title);
+      break;
+    }
+    case "hire.call": {
+      const c = candidate(v.id);
+      const status = z.enum(callStates).parse(v.status);
+      const note = z.string().trim().max(600).parse(v.note);
+      c.call = status;
+      c.calls = [{ at: now(), by: me.name, status, note }, ...(c.calls || [])];
+      log("Call log · " + c.name + " · " + status);
+      break;
+    }
     case "hire.job": {
       const old = h.jobs.find((j) => j.id === v.id);
       check(!v.id || old);
@@ -143,6 +177,16 @@ export async function changeHiring(
           email: z.string().trim().email().max(254).toLowerCase(),
           job: nonempty,
           cv: z.string().trim().min(1).max(50000),
+          phone: z
+            .string()
+            .trim()
+            .max(32)
+            .refine(
+              (s) => !s || /^\+?[0-9() .-]{7,31}$/.test(s),
+              "Check the candidate phone number.",
+            )
+            .optional(),
+          source: z.string().trim().max(220).optional(),
           note: z.string().trim().max(2000).default(""),
         })
         .parse(v);
@@ -167,6 +211,14 @@ export async function changeHiring(
         "An application for this job already exists.",
         409,
       );
+      if (data.source)
+        check(
+          !h.candidates.some(
+            (c) => c !== old && c.job === data.job && c.source === data.source,
+          ),
+          "This file has already been imported for this job.",
+          409,
+        );
       const id = old?.id || uid();
       let filename = old?.filename || "";
       if (v.file) {

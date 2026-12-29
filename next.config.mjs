@@ -2,7 +2,7 @@ export default {
   outputFileTracingRoot: process.cwd(),
   devIndicators: false,
   poweredByHeader: false,
-  serverExternalPackages: ["pg", "stripe"],
+  serverExternalPackages: ["pg", "stripe", "google-auth-library"],
   async headers() {
     return [
       {

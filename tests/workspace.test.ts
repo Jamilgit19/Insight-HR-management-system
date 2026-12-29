@@ -436,3 +436,84 @@ test("recruiting permissions, interview conflicts, automatic notifications and S
     delete process.env.TWILIO_FROM;
   }
 });
+
+test("Drive folder settings and applicant call history are restricted to the correct company", async () => {
+  const { authorizedFolder } = await import("../lib/drive");
+  const s = await owner("Cloud"),
+    other = await owner("NoAccess");
+  const employee = await addPerson(s, "Employee", "staff@example.org");
+  const job = (
+    await request(s, "hire.job", {
+      title: "Developer",
+      required: "CSS",
+      preferred: "React",
+    })
+  ).createdId!;
+  const data = {
+    id: job,
+    folder: "https://drive.google.com/drive/folders/abc123456789",
+  };
+  const w = await get(s);
+  process.env.INSIGHT_DRIVE_ORG = w.org;
+  process.env.GOOGLE_APPLICATION_CREDENTIALS = "mock-only";
+  try {
+    await request(s, "hire.folder", data);
+    assert.equal(await authorizedFolder(s, job), "abc123456789");
+    await assert.rejects(authorizedFolder(employee.s, job));
+    await assert.rejects(authorizedFolder(other, job));
+    await assert.rejects(request(other, "hire.folder", data));
+    const input = {
+      job,
+      name: "Gina Doe",
+      email: "gina@example.org",
+      source: "drive:file-one",
+      phone: "+12025550123",
+      cv: "CSS",
+      note: "",
+    };
+    const c = (await request(s, "hire.candidate", input)).createdId!;
+    await assert.rejects(
+      request(s, "hire.candidate", {
+        ...input,
+        email: "different@example.org",
+      }),
+    );
+    await request(s, "hire.call", {
+      id: c,
+      status: "Reached",
+      note: "Private contact log",
+    });
+    await request(s, "hire.interviewer", {
+      person: employee.id,
+      phone: "",
+      active: true,
+      consent: false,
+    });
+    await request(s, "hire.meeting", {
+      candidate: c,
+      round: "Technical",
+      start: "2029-04-10T10:00:00.000Z",
+      duration: 45,
+      place: "Studio",
+      panel: [employee.id],
+      status: "Scheduled",
+    });
+    const panel = JSON.stringify((await get(employee.s)).hiring);
+    for (const secret of [
+      "Private contact log",
+      "+12025550123",
+      "abc123456789",
+      "drive:file-one",
+    ])
+      assert.ok(!panel.includes(secret));
+    await assert.rejects(
+      request(employee.s, "hire.call", { id: c, status: "Reached", note: "" }),
+    );
+    await assert.rejects(
+      request(other, "hire.call", { id: c, status: "Reached", note: "" }),
+    );
+  } finally {
+    delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
+    delete process.env.INSIGHT_DRIVE_ORG;
+  }
+});

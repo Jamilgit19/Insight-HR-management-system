@@ -195,6 +195,13 @@ export function HiringDialog({ error }: { error: string }) {
         <div className="formGrid">
           <Field name="name" label="Candidate name" value={c?.name} />
           <Field name="email" label="Email" type="email" value={c?.email} />
+          <Field
+            name="phone"
+            label="Phone (optional)"
+            optional
+            type="tel"
+            value={c?.phone}
+          />
         </div>
         {c ? (
           <strong>{h.jobs.find((j) => j.id === c.job)?.title}</strong>

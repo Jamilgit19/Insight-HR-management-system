@@ -1,4 +1,6 @@
 "use client";
+import { DriveImport, CallList, Report } from "./screening";
+import { FolderSync } from "lucide-react";
 import { useState } from "react";
 import {
   CalendarDays,
@@ -36,10 +38,21 @@ import { Heading } from "./dashboard";
 export function Recruiting() {
   const { w, admin, open } = useHR(),
     h = w.hiring!;
-  const [tab, select] = useState(admin ? "Candidates" : "Interviews");
+  const [tab, select] = useState(
+    admin
+      ? typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("view") === "calls"
+        ? "Call list"
+        : "Candidates"
+      : "Interviews",
+  );
+  const [importing, showImport] = useState(false),
+    [jobId, chooseJob] = useState("");
+  const [reviewId, review] = useState("");
   const tabs = admin
     ? [
         "Candidates",
+        "Call list",
         "Interviews",
         "Interviewers",
         "Jobs & keywords",
@@ -47,7 +60,7 @@ export function Recruiting() {
       ]
     : ["Interviews"];
   const primary =
-    tab === "Candidates"
+    tab === "Candidates" || tab === "Call list"
       ? h.jobs.some((j) => !j.closed)
         ? ["Add candidate", "candidate"]
         : ["Create job", "job"]
@@ -64,6 +77,13 @@ export function Recruiting() {
         actions={
           admin && (
             <>
+              {(tab === "Candidates" || tab === "Call list") &&
+                h.jobs.some((j) => !j.closed) && (
+                  <button onClick={() => showImport(true)}>
+                    <FolderSync />
+                    Import folder
+                  </button>
+                )}
               {tab === "Candidates" && (
                 <button onClick={() => select("Jobs & keywords")}>
                   <Settings2 />
@@ -89,7 +109,10 @@ export function Recruiting() {
             <button
               key={t}
               className={tab === t ? "chosen" : ""}
-              onClick={() => select(t)}
+              onClick={() => {
+                review("");
+                select(t);
+              }}
             >
               {t}
               {t === "Interviews" && (
@@ -99,8 +122,29 @@ export function Recruiting() {
           ))}
         </nav>
       )}
-      {tab === "Candidates" ? (
-        <Candidates />
+      {importing && admin && (
+        <DriveImport
+          initial={jobId}
+          close={() => showImport(false)}
+          done={(j) => {
+            chooseJob(j);
+            showImport(false);
+            select("Call list");
+          }}
+        />
+      )}
+      {tab === "Call list" && admin ? (
+        <CallList
+          key={jobId}
+          initial={jobId}
+          setJobId={chooseJob}
+          review={(id) => {
+            review(id);
+            select("Candidates");
+          }}
+        />
+      ) : tab === "Candidates" ? (
+        <Candidates initial={reviewId} />
       ) : tab === "Interviews" ? (
         <Meetings />
       ) : tab === "Interviewers" ? (
@@ -113,14 +157,14 @@ export function Recruiting() {
     </div>
   );
 }
-function Candidates() {
+function Candidates({ initial }: { initial: string }) {
   const { w, open } = useHR(),
     h = w.hiring!;
   const [job, setJob] = useState(""),
     [stage, setStage] = useState(""),
     [q, search] = useState(""),
     [filter, restrict] = useState(false),
-    [id, pick] = useState("");
+    [id, pick] = useState(initial);
   const role = (c: Candidate) => h.jobs.find((j) => j.id === c.job)!;
   const pool = h.candidates.filter(
     (c) =>
@@ -358,7 +402,10 @@ function Review({ c, j }: { c: Candidate; j: Job }) {
       <small>
         {j.title} · Applied {dateText(c.added, true)}
       </small>
-      <small>{c.email}</small>
+      <small>
+        {c.email}
+        {c.phone ? " · " + c.phone : ""}
+      </small>
       <div className="reviewActions">
         <select
           aria-label="Candidate stage"
@@ -401,6 +448,7 @@ function Review({ c, j }: { c: Candidate; j: Job }) {
           </button>
         )}
       </div>
+      <Report text={c.cv} />
       <div className="between">
         <h3>CV keyword matches</h3>
         <button className="plain link" onClick={() => open("hire.job", j.id)}>

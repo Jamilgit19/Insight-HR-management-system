@@ -6,6 +6,7 @@ import {
   type HiringResult,
 } from "./hiring-actions";
 
+import { driveReady } from "./drive";
 import { policyAnswer } from "./assistant";
 import { setup, confirm } from "./factor";
 import { z } from "zod";
@@ -88,6 +89,7 @@ export function visible(
     now: now(),
     readAt,
     links: {
+      drive: admin && !w.demo && driveReady(org),
       sms: admin && !w.demo && smsReady(org),
       subscribed: !!subscription && me.role === "Owner",
       mail: hasMail() && !w.demo,

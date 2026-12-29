@@ -10,7 +10,8 @@
     "backup": "node scripts/backup.mjs",
     "test:browser": "node tests/browser.cjs",
     "format": "prettier --write app lib tests scripts next.config.mjs",
-    "test:recruiting": "node tests/recruiting.cjs"
+    "test:recruiting": "node tests/recruiting.cjs",
+    "test:screening": "node tests/screening.cjs"
   },
   "license": "ISC",
   "description": "Insight HR · An employee operations workspace for small teams",
@@ -18,6 +19,7 @@
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
     "exceljs": "^4.4.0",
+    "google-auth-library": "^11.4.1",
     "jszip": "^3.10.2",
     "lucide-react": "^1.96.0",
     "next": "^16.5.3",

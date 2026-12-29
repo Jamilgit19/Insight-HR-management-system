@@ -104,6 +104,7 @@ export type View = Workspace & {
   readAt: string;
   links: {
     sms?: boolean;
+    drive?: boolean;
     subscribed?: boolean;
     mail: boolean;
     payments: boolean;

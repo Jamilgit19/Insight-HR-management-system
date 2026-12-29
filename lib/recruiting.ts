@@ -15,6 +15,7 @@ export const statuses = [
   "No-show",
 ] as const;
 export type Job = {
+  folder?: string;
   id: string;
   title: string;
   required: string[];
@@ -22,6 +23,15 @@ export type Job = {
   closed: boolean;
 };
 export type Candidate = {
+  source?: string;
+  phone?: string;
+  call?: import("./screening").CallState;
+  calls?: {
+    by: string;
+    at: string;
+    status: import("./screening").CallState;
+    note: string;
+  }[];
   id: string;
   name: string;
   email: string;
@@ -171,7 +181,17 @@ export function hiring(demo = false, today = ""): Hiring {
     job,
     id: "c" + i,
     email: name.toLowerCase().replace(" ", ".") + "@example.com",
-    cv: bio + "\n\nExperience\n" + experience + "\n\nSkills\n" + skills,
+    cv:
+      name +
+      "\n" +
+      name.toLowerCase().replace(" ", ".") +
+      "@example.com\n" +
+      bio +
+      "\n\nExperience\n" +
+      experience +
+      "\n\nSkills\n" +
+      skills,
+    phone: "+1202555012" + i,
     filename: "",
     stage: stages[[0, 2, 1, 2, 0, 0, 1, 3][i]],
     added: new Date(Date.parse(today) - 86400000 * (i + 1)).toISOString(),
@@ -216,7 +236,11 @@ export function pattern(term: string) {
   );
 }
 export function matches(job: Job, text: string) {
-  const test = (term: string) => pattern(term).test(text);
+  const content = text
+    .normalize("NFKC")
+    .replace(/[\w.+-]{1,64}@[\w.-]{1,190}\.[a-z]{2,}/gi, " ")
+    .replace(/https?:\/\/\S+/gi, " ");
+  const test = (term: string) => pattern(term.normalize("NFKC")).test(content);
   const required = job.required.filter(test),
     preferred = job.preferred.filter(test);
   return {
