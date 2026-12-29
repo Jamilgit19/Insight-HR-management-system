@@ -10,6 +10,7 @@ import { ArrowRight, X, ChevronDown, LoaderCircle } from "lucide-react";
 import { plans, type Person, type View } from "@/lib/model";
 export type Payload = Record<string, unknown>;
 export type Result = {
+  createdId?: string;
   needCode?: boolean;
   setup?: { qr: string; secret: string };
   recovery?: string;

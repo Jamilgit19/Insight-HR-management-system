@@ -1,0 +1,455 @@
+.hireNav {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.hireNav button {
+  padding: 10px 1px 14px;
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 14px;
+  color: #616a79;
+}
+.hireNav button.chosen {
+  color: #191b20;
+  font-weight: 630;
+}
+.hireNav button.chosen:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--orange);
+  border-radius: 5px 5px 0 0;
+}
+.hireNav button span {
+  font-size: 11px;
+  background: var(--soft);
+  color: var(--deep);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.hireStats.card {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.85fr 1.65fr;
+  gap: 14px;
+  padding: 21px;
+  margin: 0 0 var(--gap);
+}
+.hireStats button.plain {
+  justify-content: start;
+  gap: 12px;
+  border-radius: 0;
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+}
+.hireStats button:first-child {
+  padding: 0;
+  border: 0;
+}
+.hireStats small {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+.hireStats strong {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.hireIcon {
+  width: 42px;
+  height: 42px;
+  background: #f2f4f7;
+  color: #556074;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.hireIcon svg.lucide {
+  width: 20px;
+  height: 20px;
+}
+.nextUp .hireIcon {
+  background: var(--soft);
+  color: var(--deep);
+}
+.nextUp strong {
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  white-space: normal;
+}
+.nextUp > svg {
+  margin-left: auto;
+}
+.candidateGrid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(335px, 0.87fr) minmax(0, 1.25fr);
+  align-items: start;
+}
+.pool {
+  overflow: hidden;
+}
+.poolHead,
+.review {
+  padding: 21px;
+}
+.poolHead h3 small {
+  display: inline-block;
+  font-size: 13px;
+  margin: 0 0 0 4px;
+}
+.poolHead .search {
+  margin: 18px 0 10px;
+}
+.poolHead .checkline {
+  color: var(--muted);
+  font-size: 12px;
+}
+.recruit select {
+  font-size: 13px;
+  min-height: 36px;
+  padding: 7px 10px;
+}
+.poolHead select:first-child {
+  flex: 1.2;
+}
+.poolHead select + select {
+  flex: 1;
+}
+.poolRows {
+  max-height: 65vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.poolRows .listRow {
+  padding: 15px 19px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  gap: 7px;
+}
+.poolRows .listRow.current {
+  background: #fff7f1;
+  box-shadow: inset 3px 0 var(--orange);
+}
+.poolRows .identity {
+  min-width: 0;
+}
+.poolRows .listRow > div:last-child {
+  flex: none;
+  text-align: right;
+}
+.poolRows .listRow > div:last-child small {
+  font-size: 11px;
+}
+.monogram {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.color0 {
+  background: #e0f4ec;
+  color: #186755;
+}
+.color1 {
+  background: #fce4d5;
+  color: #ae4814;
+}
+.color2 {
+  background: #e7edfe;
+  color: #3d5791;
+}
+.color3 {
+  background: #f1e9fc;
+  color: #73449c;
+}
+.badge.shortlisted,
+.badge.confirmed,
+.badge.completed,
+.badge.open,
+.badge.delivered,
+.badge.hired {
+  background: #e4f7ec;
+  color: #18744d;
+}
+.badge.interview,
+.badge.scheduled,
+.badge.queued,
+.badge.sent {
+  background: #e6f1ff;
+  color: #245fa3;
+}
+.badge.offer,
+.badge.simulated {
+  background: #efe9ff;
+  color: #7042b0;
+}
+.badge.failed,
+.badge.undelivered,
+.badge.unknown,
+.badge.no-show {
+  background: #fff0ef;
+  color: #af3434;
+}
+.review {
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.review h2 {
+  font-size: 23px;
+}
+.reviewActions {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 17px 0 21px;
+  margin-bottom: 21px;
+  border-bottom: 1px solid var(--line);
+}
+.reviewActions select {
+  width: auto;
+  margin-right: auto;
+  font-weight: 540;
+}
+.termGroup {
+  margin: 17px 0;
+}
+.termGroup small {
+  font-weight: 520;
+  margin-bottom: 8px;
+}
+.termGroup .actions {
+  gap: 6px;
+}
+button.term {
+  padding: 5px 9px;
+  gap: 4px;
+  font-size: 12px;
+  min-height: 29px;
+  border-radius: 7px;
+  background: #edfaf4;
+  color: #166345;
+  border: 1px solid #cfefdf;
+  box-shadow: none;
+}
+button.term svg {
+  width: 14px;
+  height: 14px;
+}
+button.term:hover,
+button.term.emphasis {
+  border-color: #ee8c58;
+  background: var(--soft);
+  color: var(--deep);
+}
+button.term:disabled {
+  background: #f7f8fa;
+  border: 1px dashed #d6dce5;
+  color: #656d7b;
+  opacity: 1;
+}
+.matchHint {
+  padding: 0 0 19px;
+  margin-bottom: 19px;
+  border-bottom: 1px solid var(--line);
+}
+.cvText {
+  white-space: pre-wrap;
+  line-height: 1.62;
+  font-size: 13.5px;
+  background: #f8f9fb;
+  padding: 17px 19px;
+  max-height: 380px;
+  overflow: auto;
+  border-radius: 10px;
+  margin: 14px 0;
+  color: #384355;
+}
+.cvText mark {
+  background: #ffdfbc;
+  color: #81360a;
+  border-radius: 3px;
+}
+.returnList.plain {
+  display: none;
+}
+.recruit .teamRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(125px, 1fr) 1fr 90px 20px;
+  justify-items: start;
+}
+.recruit .hireFilter {
+  width: auto;
+}
+.panelList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 16px;
+  max-height: 200px;
+  overflow: auto;
+}
+.interview > .actions:last-child {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding-top: 18px;
+}
+.recruit .notice {
+  overflow-wrap: anywhere;
+}
+.hireForm .formFooter {
+  position: sticky;
+  bottom: -24px;
+  background: white;
+  padding-bottom: 15px;
+}
+@media (max-width: 1150px) {
+  .hireStats.card {
+    padding: 16px;
+    gap: 10px;
+  }
+  .hireStats .hireIcon {
+    display: none;
+  }
+  .poolHead,
+  .review {
+    padding: 16px;
+  }
+  .hireStats button.plain {
+    padding-left: 10px;
+  }
+  .candidateGrid {
+    grid-template-columns: minmax(306px, 1fr) minmax(0, 1.23fr);
+  }
+  .poolRows .listRow {
+    padding: 12px;
+  }
+  .reviewActions button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .hireStats strong {
+    font-size: 20px;
+  }
+  .nextUp strong {
+    font-size: 13px;
+  }
+}
+@media (max-width: 740px) {
+  .hireNav {
+    gap: 18px;
+    margin-bottom: 16px;
+  }
+  .hireNav button {
+    font-size: 13px;
+  }
+  .candidateGrid {
+    display: block;
+  }
+  .hireStats.card {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+  }
+  .hireStats .nextUp {
+    grid-column: 1/-1;
+    border-left: 0 !important;
+    border-top: 1px solid var(--line) !important;
+    padding: 12px 0 0 !important;
+  }
+  .hireStats .nextUp .hireIcon {
+    display: grid;
+    width: 35px;
+    height: 35px;
+  }
+  .hireStats small {
+    font-size: 11px;
+  }
+  .poolRows {
+    max-height: none;
+  }
+  .candidateGrid:not(.focusCandidate) .review,
+  .focusCandidate .pool {
+    display: none;
+  }
+  .returnList.plain {
+    display: flex;
+    margin: 0 0 16px;
+    color: var(--deep);
+  }
+  .reviewActions select {
+    flex: 1 1 100%;
+  }
+  .reviewActions button {
+    flex: 1;
+  }
+  .recruit .teamRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .recruit .teamRow .identity {
+    max-width: 100%;
+  }
+  .teamRow > svg {
+    display: none;
+  }
+  .teamRow > span:nth-child(3) {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .panelList {
+    grid-template-columns: 1fr;
+  }
+  .hireForm .formFooter {
+    bottom: -16px;
+  }
+  .poolRows .listRow .identity {
+    max-width: 65%;
+  }
+}
+
+.panelList span {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 550;
+}
+.panelList .free {
+  color: #14704b;
+}
+.panelList .taken {
+  color: #b13b17;
+}
+@media (max-width: 740px) {
+  .hireNav {
+    flex-wrap: wrap;
+    column-gap: 17px;
+    row-gap: 2px;
+    padding: 0 0 7px;
+  }
+  .hireNav button {
+    padding: 7px 0;
+    min-height: 32px;
+  }
+  .hireNav button.chosen:after {
+    height: 2px;
+  }
+  .recruit .reviewActions .primary {
+    transition: none;
+  }
+}

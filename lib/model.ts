@@ -1,3 +1,4 @@
+import { hiring } from "./recruiting";
 export const roles = ["Owner", "Admin", "Manager", "Employee"] as const;
 export type Role = (typeof roles)[number];
 export const plans = ["Start", "Growth", "Scale", "Enterprise"] as const;
@@ -66,6 +67,7 @@ export type Goal = {
   rating: number;
 };
 export type Workspace = {
+  hiring?: import("./recruiting").Hiring;
   name: string;
   demo: boolean;
   created: string;
@@ -100,7 +102,12 @@ export type View = Workspace & {
   me: string;
   now: string;
   readAt: string;
-  links: { subscribed?: boolean; mail: boolean; payments: boolean };
+  links: {
+    sms?: boolean;
+    subscribed?: boolean;
+    mail: boolean;
+    payments: boolean;
+  };
   org: string;
 };
 export function iso(d: Date | string | number = Date.now()) {
@@ -337,6 +344,7 @@ export function sample(today: string): Workspace {
   w.people = people;
   w.trial = "";
   w.created = add(today, -1070);
+  w.hiring = hiring(true, today);
   w.flows = [2, 6, 7, 8, 9, 10].map((i, j) => ({
     id: "f" + i,
     person: "p" + i,

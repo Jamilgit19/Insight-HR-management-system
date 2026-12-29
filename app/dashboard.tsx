@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState, type ReactNode } from "react";
 import {
+  BriefcaseBusiness,
   ArrowUpRight,
   ArrowRight,
   ArrowUpDown,
@@ -39,6 +40,7 @@ export const pages = [
   ["attendance", "Attendance", Clock3],
   ["documents", "Documents", FolderClosed],
   ["performance", "Performance", Target],
+  ["recruiting", "Recruiting", BriefcaseBusiness],
   ["reports", "Reports", ChartNoAxesCombined],
   ["settings", "Settings", Settings2],
   ["billing", "Billing", CreditCard],
@@ -109,11 +111,11 @@ export function Shell({ children }: { children: ReactNode }) {
             Search...<kbd>⌘ K</kbd>
           </button>
           <h5>Main</h5>
-          {nav(0, 7)}
+          {nav(0, 8)}
           {admin && (
             <>
               <h5>Manage</h5>
-              {nav(7, pages.length)}
+              {nav(8, pages.length)}
             </>
           )}
         </div>

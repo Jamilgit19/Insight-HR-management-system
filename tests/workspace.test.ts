@@ -295,3 +295,144 @@ test("policy search excludes private files and can be disabled", async () => {
   await request(s, "company", { name: w.name, assistant: false });
   await assert.rejects(query());
 });
+
+import { matches, terms, type SMS } from "../lib/recruiting";
+test("CV terms match whole skills and flexible whitespace without regex input", () => {
+  const job = {
+    id: "1",
+    title: "Engineer",
+    required: terms("C++, C#, .NET, React, Java, c++"),
+    preferred: terms("user research, CSS, HTML"),
+    closed: false,
+  };
+  const r = matches(
+    job,
+    "C++ and C# with .NET, React, JavaScript, User\nResearch, HTML",
+  );
+  assert.deepEqual(r.required, ["C++", "C#", ".NET", "React"]);
+  assert.deepEqual(r.preferred, ["user research", "HTML"]);
+  assert.equal(r.complete, false);
+});
+test("recruiting permissions, interview conflicts, automatic notifications and SMS lifecycle", async () => {
+  const a = await owner("Hiring"),
+    b = await owner("Different");
+  const lead = await addPerson(a, "Manager", "panel@example.org"),
+    peer = await addPerson(a, "Employee", "else@example.org");
+  const act = (action: string, v: Record<string, unknown> = {}) =>
+    request(a, "hire." + action, v);
+  const job = (
+    await act("job", {
+      title: "Engineer",
+      required: "React, CSS",
+      preferred: "Node",
+    })
+  ).createdId!;
+  const c = (
+    await act("candidate", {
+      job,
+      name: "Jamie",
+      email: "applicant@example.org",
+      cv: "Private phrase: react and CSS.",
+      note: "Confidential",
+      file: "SmFtaWU=",
+      filename: "cv.txt",
+    })
+  ).createdId!;
+  assert.equal((await get(a)).hiring!.candidates[0].stage, "Applied");
+  await act("stage", { id: c, stage: "Shortlisted" });
+  await assert.rejects(request(b, "hire.download", { id: c }));
+  const t = {
+    person: lead.id,
+    phone: "+12025550108",
+    consent: true,
+    active: true,
+  };
+  await act("interviewer", t);
+  const panel = {
+    candidate: c,
+    start: "2028-02-10T09:00:00.000Z",
+    round: "Design",
+    place: "Room 1",
+    duration: 60,
+    panel: [lead.id],
+    status: "Scheduled",
+  };
+  const id = (await act("meeting", panel)).createdId!;
+  await assert.rejects(
+    act("meeting", { ...panel, start: "2028-02-10T09:30:00.000Z" }),
+  );
+  assert.equal((await get(peer.s)).hiring!.candidates.length, 0);
+  const view = await get(lead.s);
+  assert.equal(view.hiring!.meetings.length, 1);
+  assert.match(view.events[0].text, /Scheduled/);
+  assert.ok(!JSON.stringify(view).includes("Private phrase"));
+  for (const action of [
+    "download",
+    "stage",
+    "candidate",
+    "job",
+    "send",
+    "draft",
+    "interviewer",
+  ])
+    await assert.rejects(request(lead.s, "hire." + action, { id: c }));
+  await request(lead.s, "hire.feedback", { id, text: "Follow up on tools." });
+  await assert.rejects(
+    request(peer.s, "hire.feedback", { id, text: "Private" }),
+  );
+  const draft = async (version: number) =>
+    (
+      await act("draft", {
+        meeting: id,
+        version,
+        to: t.person,
+        text: "Interview status update",
+      })
+    ).view!.hiring!.messages[0];
+  const send = (s: SMS) =>
+    act("send", {
+      id: s.id,
+      at: s.at,
+      phone: s.phone,
+      text: s.text,
+      confirm: true,
+    });
+  const s1 = await draft(1);
+  await act("meeting", { ...panel, id, version: 1, status: "Confirmed" });
+  await assert.rejects(send(s1), /interview changed/i);
+  const s2 = await draft(2);
+  await act("interviewer", { ...t, consent: false });
+  await assert.rejects(send(s2), /consent/);
+  await act("interviewer", t);
+  await assert.rejects(send(s2), /not configured/);
+  const original = globalThis.fetch;
+  let calls = 0;
+  try {
+    process.env.INSIGHT_SMS_ORG = (await get(a)).org;
+    process.env.TWILIO_ACCOUNT_SID = "AC" + "0".repeat(32);
+    process.env.TWILIO_AUTH_TOKEN = "stub";
+    process.env.TWILIO_FROM = "+12025550109";
+    globalThis.fetch = async (url, opts) => {
+      calls++;
+      assert.match(String(url), /api.twilio.com/);
+      if (opts?.method === "POST")
+        assert.equal((opts.body as URLSearchParams).get("To"), t.phone);
+      return Response.json({
+        sid: "SM" + "0".repeat(32),
+        status: calls === 1 ? "queued" : "delivered",
+      });
+    };
+    const pair = await Promise.allSettled([send(s2), send(s2)]);
+    assert.equal(pair.filter((r) => r.status === "fulfilled").length, 1);
+    assert.equal(calls, 1);
+    assert.equal((await get(a)).hiring!.messages[0].status, "Queued");
+    const r = await act("refresh", { id: s2.id });
+    assert.equal(r.view!.hiring!.messages[0].status, "Delivered");
+  } finally {
+    globalThis.fetch = original;
+    delete process.env.INSIGHT_SMS_ORG;
+    delete process.env.TWILIO_ACCOUNT_SID;
+    delete process.env.TWILIO_AUTH_TOKEN;
+    delete process.env.TWILIO_FROM;
+  }
+});

@@ -2,6 +2,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./style.css";
 import "./responsive.css";
+import "./recruiting.css";
 export const metadata = {
   title: "Insight — HR for growing teams",
   description:

@@ -1,3 +1,11 @@
+import {
+  changeHiring,
+  hiringView,
+  dispatchSMS,
+  smsReady,
+  type HiringResult,
+} from "./hiring-actions";
+
 import { policyAnswer } from "./assistant";
 import { setup, confirm } from "./factor";
 import { z } from "zod";
@@ -74,11 +82,13 @@ export function visible(
   if (w.trial && w.trial <= iso()) clean.plan = "Start";
   return {
     ...clean,
+    hiring: hiringView(w, me),
     me: me.id,
     org,
     now: now(),
     readAt,
     links: {
+      sms: admin && !w.demo && smsReady(org),
       subscribed: !!subscription && me.role === "Owner",
       mail: hasMail() && !w.demo,
       payments:
@@ -117,7 +127,7 @@ export function visible(
 }
 type Data = Record<string, unknown>;
 type Delivery = { to: string; subject: string; text: string };
-type Output = {
+type Output = HiringResult & {
   needCode?: boolean;
   setup?: { qr: string; secret: string };
   recovery?: string;
@@ -133,6 +143,23 @@ type Output = {
   companies?: { id: string; name: string }[];
 };
 export async function handle(
+  raw: Data,
+  session: string,
+  demo: boolean,
+  base: string,
+): Promise<Output> {
+  const { dispatch, ...result } = await processRequest(
+    raw,
+    session,
+    demo,
+    base,
+  );
+  if (!dispatch) return result;
+  const delivery = await dispatchSMS(dispatch);
+  const fresh = await processRequest({ action: "state" }, session, demo, base);
+  return { ...fresh, ...delivery };
+}
+async function processRequest(
   raw: Data,
   session: string,
   demo: boolean,
@@ -393,586 +420,595 @@ export async function handle(
       limits();
       return p;
     };
-    switch (action) {
-      case "state":
-        break;
-      case "read":
-        acct.lastread = now();
-        await q("UPDATE accounts SET lastread=? WHERE org=? AND person=?", [
-          acct.lastread,
-          org,
-          me.id,
-        ]);
-        break;
-      case "reset": {
-        check(demo && owner);
-        const seed = sample(today);
-        await q("DELETE FROM files WHERE org=?", [org]);
-        await save(q, org, seed);
-        return { view: visible(seed, seed.people[0], org, "") };
-      }
-      case "profile":
-        Object.assign(me, profile.parse(raw));
-        event("Updated personal details", me);
-        break;
-      case "setup": {
-        check(
-          !demo && !enabled && acct.pass,
-          "Set a password before enabling two-step verification.",
-          400,
-        );
-        result.setup = await setup(q, org, me.id, me.email);
-        break;
-      }
-      case "factor": {
-        check(!demo && acct.pass);
-        check(
-          await verify(pass.parse(raw.password), acct.pass),
-          "Check your current password.",
-          400,
-        );
-        if (enabled) {
-          await confirm(q, org, me.id, raw.otp);
-          await q("DELETE FROM factors WHERE org=? AND person=?", [org, me.id]);
-          enabled = false;
-        } else {
-          result.recovery = await confirm(q, org, me.id, raw.otp, true);
-          enabled = true;
+    if (action.startsWith("hire."))
+      Object.assign(result, await changeHiring(w, me, org, q, raw));
+    else
+      switch (action) {
+        case "state":
+          break;
+        case "read":
+          acct.lastread = now();
+          await q("UPDATE accounts SET lastread=? WHERE org=? AND person=?", [
+            acct.lastread,
+            org,
+            me.id,
+          ]);
+          break;
+        case "reset": {
+          check(demo && owner);
+          const seed = sample(today);
+          await q("DELETE FROM files WHERE org=?", [org]);
+          await save(q, org, seed);
+          return { view: visible(seed, seed.people[0], org, "") };
         }
-        await q("DELETE FROM tickets WHERE org=? AND person=? AND keyhash<>?", [
-          org,
-          me.id,
-          digest(session),
-        ]);
-        event(
-          enabled
-            ? "Enabled two-step verification"
-            : "Disabled two-step verification",
-          me,
-        );
-        break;
-      }
-      case "password": {
-        if (acct.pass)
+        case "profile":
+          Object.assign(me, profile.parse(raw));
+          event("Updated personal details", me);
+          break;
+        case "setup": {
           check(
-            await verify(pass.parse(raw.current), acct.pass),
+            !demo && !enabled && acct.pass,
+            "Set a password before enabling two-step verification.",
+            400,
+          );
+          result.setup = await setup(q, org, me.id, me.email);
+          break;
+        }
+        case "factor": {
+          check(!demo && acct.pass);
+          check(
+            await verify(pass.parse(raw.password), acct.pass),
             "Check your current password.",
             400,
           );
-        check(!demo);
-        const h = await password(pass.parse(raw.password));
-        await q("UPDATE accounts SET pass=? WHERE org=? AND person=?", [
-          h,
-          org,
-          me.id,
-        ]);
-        await q("DELETE FROM tickets WHERE org=? AND person=? AND keyhash<>?", [
-          org,
-          me.id,
-          digest(session),
-        ]);
-        acct.pass = h;
-        event("Updated password", me);
-        break;
-      }
-      case "employee": {
-        const old = raw.id ? person(raw.id) : undefined,
-          oldEmail = old?.email,
-          oldSalary = old?.salary,
-          oldRole = old?.role;
-        const p = upsert(raw, old);
-        if (oldSalary !== p.salary)
-          event("Updated compensation for " + p.name, p);
-        if (oldRole && oldRole !== p.role)
-          event("Role changed from " + oldRole + " to " + p.role, p);
-        if (old && oldEmail !== p.email)
+          if (enabled) {
+            await confirm(q, org, me.id, raw.otp);
+            await q("DELETE FROM factors WHERE org=? AND person=?", [
+              org,
+              me.id,
+            ]);
+            enabled = false;
+          } else {
+            result.recovery = await confirm(q, org, me.id, raw.otp, true);
+            enabled = true;
+          }
           await q(
-            "DELETE FROM tickets WHERE org=? AND person=? AND kind='invite'",
-            [org, p.id],
+            "DELETE FROM tickets WHERE org=? AND person=? AND keyhash<>?",
+            [org, me.id, digest(session)],
           );
-        event((old ? "Updated " : "Added ") + p.name + " · " + p.role, p);
-        if (raw.invite) await invite(p);
-        break;
-      }
-      case "import": {
-        check(admin);
-        const items = z.array(employee).min(1).max(500).parse(raw.rows);
-        for (const row of items) {
-          const existing = w.people.find((p) => p.email === row.email);
-          if (existing && row.balance !== undefined) {
+          event(
+            enabled
+              ? "Enabled two-step verification"
+              : "Disabled two-step verification",
+            me,
+          );
+          break;
+        }
+        case "password": {
+          if (acct.pass)
             check(
-              owner ||
-                existing.role === "Employee" ||
-                existing.role === "Manager",
+              await verify(pass.parse(raw.current), acct.pass),
+              "Check your current password.",
+              400,
             );
-            existing.balance = row.balance;
-          } else upsert(row);
-        }
-        event("Imported " + items.length + " employee records");
-        break;
-      }
-      case "archive": {
-        const p = person(raw.id);
-        check(
-          admin &&
-            p.id !== me.id &&
-            p.role !== "Owner" &&
-            (owner || p.role !== "Admin"),
-        );
-        p.archived = p.archived ? undefined : today;
-        if (!p.archived) limits();
-        if (p.archived) {
-          await q("DELETE FROM tickets WHERE org=? AND person=?", [org, p.id]);
-          w.people.forEach((x) => {
-            if (x.manager === p.id) x.manager = me.id;
-          });
-          w.shifts.forEach((s) => {
-            if (s.person === p.id && !s.end) s.end = now();
-          });
-          w.leaves.forEach((l) => {
-            if (l.person === p.id && l.status === "Pending")
-              l.status = "Canceled";
-          });
-        }
-        event((p.archived ? "Archived " : "Restored ") + p.name, p);
-        break;
-      }
-      case "invite":
-        await invite(target(raw.id));
-        break;
-      case "company":
-        check(admin);
-        w.name = str.parse(raw.name);
-        w.assistant = z.boolean().parse(raw.assistant);
-        event("Updated workspace settings");
-        break;
-      case "policy": {
-        check(admin);
-        const policy = z
-          .object({
-            name: str,
-            days: z.coerce.number().int().min(0).max(366),
-            monthly: z.boolean(),
-          })
-          .parse(raw);
-        const old = w.policies.find(
-          (p) => p.name.toLowerCase() === policy.name.toLowerCase(),
-        );
-        if (old)
-          Object.assign(old, { days: policy.days, monthly: policy.monthly });
-        else w.policies.push(policy);
-        event("Updated " + policy.name + " policy");
-        break;
-      }
-      case "holiday":
-        check(admin);
-        w.holidays.push({
-          date: date.parse(raw.date),
-          name: str.parse(raw.name),
-          location: opt.parse(raw.location) || "",
-        });
-        event("Added a holiday");
-        break;
-      case "leave": {
-        const p = target(raw.person || me.id);
-        check(canLead(me, p) || p === me);
-        const { start, end, type, note } = z
-          .object({
-            start: date,
-            end: date,
-            type: str,
-            note: z.string().max(600),
-          })
-          .parse(raw);
-        check(
-          end >= start && start.slice(0, 4) === end.slice(0, 4),
-          "Choose a date range within one calendar year.",
-          400,
-        );
-        const days = leaveDays(w, p, start, end);
-        check(days > 0, "Select at least one working day.", 400);
-        check(
-          days <= available(w, p, type, end),
-          "Insufficient leave balance for these dates.",
-          400,
-        );
-        check(
-          !w.leaves.some(
-            (l) =>
-              l.person === p.id &&
-              ["Pending", "Approved"].includes(l.status) &&
-              l.start <= end &&
-              l.end >= start,
-          ),
-          "This overlaps another request.",
-          409,
-        );
-        w.leaves.unshift({
-          id: uid(),
-          person: p.id,
-          type,
-          start,
-          end,
-          note,
-          days,
-          status: "Pending",
-        });
-        event("Requested " + type.toLowerCase() + " for " + p.name, p);
-        const lead =
-          w.people.find(
-            (x) => x.id === p.manager && !x.archived && canLead(x, p),
-          ) || w.people.find((x) => x.role === "Owner");
-        if (lead && lead !== me)
-          mail(
-            lead,
-            "New leave request",
-            p.name +
-              " requested leave from " +
-              start +
-              " to " +
-              end +
-              ". Review it in " +
-              base +
-              "/app/leave",
+          check(!demo);
+          const h = await password(pass.parse(raw.password));
+          await q("UPDATE accounts SET pass=? WHERE org=? AND person=?", [
+            h,
+            org,
+            me.id,
+          ]);
+          await q(
+            "DELETE FROM tickets WHERE org=? AND person=? AND keyhash<>?",
+            [org, me.id, digest(session)],
           );
-        break;
-      }
-      case "decision": {
-        const l = w.leaves.find((a) => a.id === raw.id);
-        check(
-          l && l.status === "Pending",
-          "This request is no longer pending.",
-          409,
-        );
-        const p = target(l.person),
-          decision = z
-            .enum(["Approved", "Declined", "Canceled"])
-            .parse(raw.decision);
-        check(
-          decision === "Canceled"
-            ? p === me
-            : canLead(me, p) && (me !== p || owner),
-        );
-        l.status = decision;
-        event(decision + " leave for " + p.name + " · " + l.start, p);
-        if (p !== me)
-          mail(
-            p,
-            "Leave request update",
-            "Your request for " +
-              l.start +
-              " to " +
-              l.end +
-              " was " +
-              decision.toLowerCase() +
-              ".",
-          );
-        break;
-      }
-      case "template": {
-        check(admin);
-        const t = w.templates.find((t) => t.kind === raw.kind);
-        check(t);
-        t.items = z.array(str).min(1).max(30).parse(raw.items);
-        event("Updated " + t.kind + " checklist");
-        break;
-      }
-      case "flow": {
-        const p = target(raw.person);
-        check(canLead(me, p));
-        const kind = z.enum(["Onboarding", "Offboarding"]).parse(raw.kind);
-        check(
-          !w.flows.some(
-            (f) => f.person === p.id && f.tasks.some((t) => !t.done),
-          ),
-          "Finish the active checklist first.",
-          409,
-        );
-        const tasks = z
-          .array(z.object({ name: str, owner: key, due: date }))
-          .min(1)
-          .max(30)
-          .parse(raw.tasks)
-          .map((t) => {
-            target(t.owner);
-            return { ...t, id: uid(), done: false };
-          });
-        w.flows.unshift({ id: uid(), person: p.id, kind, tasks });
-        event("Started " + kind.toLowerCase() + " for " + p.name, p);
-        mail(
-          p,
-          kind + " at " + w.name,
-          "Your checklist is ready. Visit " +
-            base +
-            "/app/onboarding to get started.",
-        );
-        break;
-      }
-      case "task": {
-        const flow = w.flows.find((f) => f.id === raw.flow),
-          task = flow?.tasks.find((t) => t.id === raw.id);
-        check(flow && task);
-        const p = target(flow.person);
-        check(canLead(me, p) || task.owner === me.id);
-        task.done = z.boolean().parse(raw.done);
-        event((task.done ? "Completed " : "Reopened ") + task.name, p);
-        break;
-      }
-      case "clock": {
-        check(plan !== "Start", "Attendance requires Growth or Scale.");
-        const live = w.shifts.find((s) => s.person === me.id && !s.end);
-        if (live) live.end = now();
-        else w.shifts.unshift({ id: uid(), person: me.id, start: now() });
-        event(live ? "Clocked out" : "Clocked in", me);
-        break;
-      }
-      case "goal": {
-        check(
-          ["Scale", "Enterprise"].includes(plan),
-          "Performance requires Scale.",
-        );
-        const p = target(raw.person);
-        check(me === p || canLead(me, p));
-        w.goals.unshift({
-          id: uid(),
-          name: str.parse(raw.name),
-          person: p.id,
-          due: date.parse(raw.due),
-          progress: 0,
-          feedback: "",
-          rating: 0,
-        });
-        event("Set a goal for " + p.name, p);
-        break;
-      }
-      case "progress": {
-        check(
-          ["Scale", "Enterprise"].includes(plan),
-          "Performance requires Scale.",
-        );
-        const g = w.goals.find((g) => g.id === raw.id);
-        check(g);
-        const p = target(g.person);
-        check(me === p || canLead(me, p));
-        g.progress = z.coerce
-          .number()
-          .int()
-          .min(0)
-          .max(100)
-          .parse(raw.progress);
-        if (canLead(me, p) && me !== p) {
-          g.feedback = opt.parse(raw.feedback) || "";
-          g.rating = z.coerce.number().int().min(0).max(5).parse(raw.rating);
+          acct.pass = h;
+          event("Updated password", me);
+          break;
         }
-        event("Updated goal progress for " + p.name, p);
-        break;
-      }
-      case "document": {
-        const id = uid(),
-          p = raw.person ? target(raw.person) : undefined;
-        check(admin || p === me);
-        const body = z.string().max(30000).parse(raw.body),
-          sign = z.boolean().parse(raw.sign);
-        const file = z.string().max(7100000).parse(raw.file);
-        check(
-          (!!body.trim() || !!file) && (!sign || !!p),
-          "Provide a file or text. Signatures require a recipient.",
-          400,
-        );
-        const filename = file ? str.parse(raw.filename) : undefined;
-        check(
-          !filename || /\.(pdf|txt|docx|png|jpe?g|xlsx|csv)$/i.test(filename),
-          "Unsupported file type.",
-          400,
-        );
-        const size =
-          Buffer.byteLength(body) + Buffer.from(file, "base64").length;
-        check(
-          size <= 5242880 &&
-            size + w.docs.reduce((n, d) => n + d.size, 0) <=
-              (plan === "Start" ? 500 : 2048) * 1048576,
-          "File or storage limit exceeded.",
-          400,
-        );
-        w.docs.unshift({
-          id,
-          name: str.parse(raw.name),
-          person: p?.id || "",
-          folder: str.parse(raw.folder),
-          created: today,
-          expires: maybeDate.parse(raw.expires) || "",
-          sign,
-          size,
-          body,
-          filename,
-        });
-        if (file) await q("INSERT INTO files VALUES(?,?,?)", [org, id, file]);
-        event("Added document · " + w.docs[0].name, p);
-        if (p)
-          mail(
-            p,
-            "New document at " + w.name,
-            "Review your document at " + base + "/app/documents",
-          );
-        break;
-      }
-      case "sign":
-      case "download": {
-        const d = w.docs.find((d) => d.id === raw.id);
-        check(d && (!d.person || d.person === me.id || admin));
-        if (action === "sign") {
-          check(d.sign && !d.signed && d.person === me.id);
+        case "employee": {
+          const old = raw.id ? person(raw.id) : undefined,
+            oldEmail = old?.email,
+            oldSalary = old?.salary,
+            oldRole = old?.role;
+          const p = upsert(raw, old);
+          if (oldSalary !== p.salary)
+            event("Updated compensation for " + p.name, p);
+          if (oldRole && oldRole !== p.role)
+            event("Role changed from " + oldRole + " to " + p.role, p);
+          if (old && oldEmail !== p.email)
+            await q(
+              "DELETE FROM tickets WHERE org=? AND person=? AND kind='invite'",
+              [org, p.id],
+            );
+          event((old ? "Updated " : "Added ") + p.name + " · " + p.role, p);
+          if (raw.invite) await invite(p);
+          break;
+        }
+        case "import": {
+          check(admin);
+          const items = z.array(employee).min(1).max(500).parse(raw.rows);
+          for (const row of items) {
+            const existing = w.people.find((p) => p.email === row.email);
+            if (existing && row.balance !== undefined) {
+              check(
+                owner ||
+                  existing.role === "Employee" ||
+                  existing.role === "Manager",
+              );
+              existing.balance = row.balance;
+            } else upsert(row);
+          }
+          event("Imported " + items.length + " employee records");
+          break;
+        }
+        case "archive": {
+          const p = person(raw.id);
           check(
-            str.parse(raw.name) === me.name,
-            "Type your full profile name to sign.",
+            admin &&
+              p.id !== me.id &&
+              p.role !== "Owner" &&
+              (owner || p.role !== "Admin"),
+          );
+          p.archived = p.archived ? undefined : today;
+          if (!p.archived) limits();
+          if (p.archived) {
+            await q("DELETE FROM tickets WHERE org=? AND person=?", [
+              org,
+              p.id,
+            ]);
+            w.people.forEach((x) => {
+              if (x.manager === p.id) x.manager = me.id;
+            });
+            w.shifts.forEach((s) => {
+              if (s.person === p.id && !s.end) s.end = now();
+            });
+            w.leaves.forEach((l) => {
+              if (l.person === p.id && l.status === "Pending")
+                l.status = "Canceled";
+            });
+          }
+          event((p.archived ? "Archived " : "Restored ") + p.name, p);
+          break;
+        }
+        case "invite":
+          await invite(target(raw.id));
+          break;
+        case "company":
+          check(admin);
+          w.name = str.parse(raw.name);
+          w.assistant = z.boolean().parse(raw.assistant);
+          event("Updated workspace settings");
+          break;
+        case "policy": {
+          check(admin);
+          const policy = z
+            .object({
+              name: str,
+              days: z.coerce.number().int().min(0).max(366),
+              monthly: z.boolean(),
+            })
+            .parse(raw);
+          const old = w.policies.find(
+            (p) => p.name.toLowerCase() === policy.name.toLowerCase(),
+          );
+          if (old)
+            Object.assign(old, { days: policy.days, monthly: policy.monthly });
+          else w.policies.push(policy);
+          event("Updated " + policy.name + " policy");
+          break;
+        }
+        case "holiday":
+          check(admin);
+          w.holidays.push({
+            date: date.parse(raw.date),
+            name: str.parse(raw.name),
+            location: opt.parse(raw.location) || "",
+          });
+          event("Added a holiday");
+          break;
+        case "leave": {
+          const p = target(raw.person || me.id);
+          check(canLead(me, p) || p === me);
+          const { start, end, type, note } = z
+            .object({
+              start: date,
+              end: date,
+              type: str,
+              note: z.string().max(600),
+            })
+            .parse(raw);
+          check(
+            end >= start && start.slice(0, 4) === end.slice(0, 4),
+            "Choose a date range within one calendar year.",
             400,
           );
-          d.signed = me.name;
-          d.signedAt = now();
-          event("Signed " + d.name, me);
-        } else {
-          const blob = (
-            await q("SELECT data FROM files WHERE org=? AND id=?", [org, d.id])
-          )[0];
-          result.download = {
-            name: d.filename || d.name + ".txt",
-            data:
-              blob?.data ||
-              Buffer.from(
-                (d.body || "") +
-                  (d.signed
-                    ? "\nSigned by " + d.signed + " on " + d.signedAt
-                    : ""),
-              ).toString("base64"),
-          };
-          event("Downloaded " + d.name, me);
+          const days = leaveDays(w, p, start, end);
+          check(days > 0, "Select at least one working day.", 400);
+          check(
+            days <= available(w, p, type, end),
+            "Insufficient leave balance for these dates.",
+            400,
+          );
+          check(
+            !w.leaves.some(
+              (l) =>
+                l.person === p.id &&
+                ["Pending", "Approved"].includes(l.status) &&
+                l.start <= end &&
+                l.end >= start,
+            ),
+            "This overlaps another request.",
+            409,
+          );
+          w.leaves.unshift({
+            id: uid(),
+            person: p.id,
+            type,
+            start,
+            end,
+            note,
+            days,
+            status: "Pending",
+          });
+          event("Requested " + type.toLowerCase() + " for " + p.name, p);
+          const lead =
+            w.people.find(
+              (x) => x.id === p.manager && !x.archived && canLead(x, p),
+            ) || w.people.find((x) => x.role === "Owner");
+          if (lead && lead !== me)
+            mail(
+              lead,
+              "New leave request",
+              p.name +
+                " requested leave from " +
+                start +
+                " to " +
+                end +
+                ". Review it in " +
+                base +
+                "/app/leave",
+            );
+          break;
         }
-        break;
-      }
-      case "ask": {
-        check(w.assistant);
-        const question = str.parse(raw.question),
-          limit = plan === "Start" ? 1 : plan === "Growth" ? 200 : 1000;
-        check(
-          w.queries.filter((x) =>
-            x.at.startsWith(today.slice(0, plan === "Start" ? 10 : 7)),
-          ).length < limit,
-          "Workspace query limit reached.",
-          429,
-        );
-        check(
-          !/\b(hire|fire|promote|terminate|salary|compensation|dismiss|layoff|hiring|firing)\b/i.test(
-            question,
-          ),
-          "For staffing and compensation decisions, speak to your HR team.",
-          400,
-        );
-        const terms =
-          question
-            .toLowerCase()
-            .match(/[a-z]{4,}/g)
-            ?.filter(
-              (s) =>
-                ![
-                  "what",
-                  "when",
-                  "many",
-                  "does",
-                  "have",
-                  "with",
-                  "from",
-                  "that",
-                  "this",
-                ].includes(s),
-            ) || [];
-        const hits = w.docs
-          .filter((d) => !d.person && d.body)
-          .flatMap((d) =>
-            d
-              .body!.split(/(?<=[.!?])\s+|\n/)
-              .map((line) => ({
+        case "decision": {
+          const l = w.leaves.find((a) => a.id === raw.id);
+          check(
+            l && l.status === "Pending",
+            "This request is no longer pending.",
+            409,
+          );
+          const p = target(l.person),
+            decision = z
+              .enum(["Approved", "Declined", "Canceled"])
+              .parse(raw.decision);
+          check(
+            decision === "Canceled"
+              ? p === me
+              : canLead(me, p) && (me !== p || owner),
+          );
+          l.status = decision;
+          event(decision + " leave for " + p.name + " · " + l.start, p);
+          if (p !== me)
+            mail(
+              p,
+              "Leave request update",
+              "Your request for " +
+                l.start +
+                " to " +
+                l.end +
+                " was " +
+                decision.toLowerCase() +
+                ".",
+            );
+          break;
+        }
+        case "template": {
+          check(admin);
+          const t = w.templates.find((t) => t.kind === raw.kind);
+          check(t);
+          t.items = z.array(str).min(1).max(30).parse(raw.items);
+          event("Updated " + t.kind + " checklist");
+          break;
+        }
+        case "flow": {
+          const p = target(raw.person);
+          check(canLead(me, p));
+          const kind = z.enum(["Onboarding", "Offboarding"]).parse(raw.kind);
+          check(
+            !w.flows.some(
+              (f) => f.person === p.id && f.tasks.some((t) => !t.done),
+            ),
+            "Finish the active checklist first.",
+            409,
+          );
+          const tasks = z
+            .array(z.object({ name: str, owner: key, due: date }))
+            .min(1)
+            .max(30)
+            .parse(raw.tasks)
+            .map((t) => {
+              target(t.owner);
+              return { ...t, id: uid(), done: false };
+            });
+          w.flows.unshift({ id: uid(), person: p.id, kind, tasks });
+          event("Started " + kind.toLowerCase() + " for " + p.name, p);
+          mail(
+            p,
+            kind + " at " + w.name,
+            "Your checklist is ready. Visit " +
+              base +
+              "/app/onboarding to get started.",
+          );
+          break;
+        }
+        case "task": {
+          const flow = w.flows.find((f) => f.id === raw.flow),
+            task = flow?.tasks.find((t) => t.id === raw.id);
+          check(flow && task);
+          const p = target(flow.person);
+          check(canLead(me, p) || task.owner === me.id);
+          task.done = z.boolean().parse(raw.done);
+          event((task.done ? "Completed " : "Reopened ") + task.name, p);
+          break;
+        }
+        case "clock": {
+          check(plan !== "Start", "Attendance requires Growth or Scale.");
+          const live = w.shifts.find((s) => s.person === me.id && !s.end);
+          if (live) live.end = now();
+          else w.shifts.unshift({ id: uid(), person: me.id, start: now() });
+          event(live ? "Clocked out" : "Clocked in", me);
+          break;
+        }
+        case "goal": {
+          check(
+            ["Scale", "Enterprise"].includes(plan),
+            "Performance requires Scale.",
+          );
+          const p = target(raw.person);
+          check(me === p || canLead(me, p));
+          w.goals.unshift({
+            id: uid(),
+            name: str.parse(raw.name),
+            person: p.id,
+            due: date.parse(raw.due),
+            progress: 0,
+            feedback: "",
+            rating: 0,
+          });
+          event("Set a goal for " + p.name, p);
+          break;
+        }
+        case "progress": {
+          check(
+            ["Scale", "Enterprise"].includes(plan),
+            "Performance requires Scale.",
+          );
+          const g = w.goals.find((g) => g.id === raw.id);
+          check(g);
+          const p = target(g.person);
+          check(me === p || canLead(me, p));
+          g.progress = z.coerce
+            .number()
+            .int()
+            .min(0)
+            .max(100)
+            .parse(raw.progress);
+          if (canLead(me, p) && me !== p) {
+            g.feedback = opt.parse(raw.feedback) || "";
+            g.rating = z.coerce.number().int().min(0).max(5).parse(raw.rating);
+          }
+          event("Updated goal progress for " + p.name, p);
+          break;
+        }
+        case "document": {
+          const id = uid(),
+            p = raw.person ? target(raw.person) : undefined;
+          check(admin || p === me);
+          const body = z.string().max(30000).parse(raw.body),
+            sign = z.boolean().parse(raw.sign);
+          const file = z.string().max(7100000).parse(raw.file);
+          check(
+            (!!body.trim() || !!file) && (!sign || !!p),
+            "Provide a file or text. Signatures require a recipient.",
+            400,
+          );
+          const filename = file ? str.parse(raw.filename) : undefined;
+          check(
+            !filename || /\.(pdf|txt|docx|png|jpe?g|xlsx|csv)$/i.test(filename),
+            "Unsupported file type.",
+            400,
+          );
+          const size =
+            Buffer.byteLength(body) + Buffer.from(file, "base64").length;
+          check(
+            size <= 5242880 &&
+              size + w.docs.reduce((n, d) => n + d.size, 0) <=
+                (plan === "Start" ? 500 : 2048) * 1048576,
+            "File or storage limit exceeded.",
+            400,
+          );
+          w.docs.unshift({
+            id,
+            name: str.parse(raw.name),
+            person: p?.id || "",
+            folder: str.parse(raw.folder),
+            created: today,
+            expires: maybeDate.parse(raw.expires) || "",
+            sign,
+            size,
+            body,
+            filename,
+          });
+          if (file) await q("INSERT INTO files VALUES(?,?,?)", [org, id, file]);
+          event("Added document · " + w.docs[0].name, p);
+          if (p)
+            mail(
+              p,
+              "New document at " + w.name,
+              "Review your document at " + base + "/app/documents",
+            );
+          break;
+        }
+        case "sign":
+        case "download": {
+          const d = w.docs.find((d) => d.id === raw.id);
+          check(d && (!d.person || d.person === me.id || admin));
+          if (action === "sign") {
+            check(d.sign && !d.signed && d.person === me.id);
+            check(
+              str.parse(raw.name) === me.name,
+              "Type your full profile name to sign.",
+              400,
+            );
+            d.signed = me.name;
+            d.signedAt = now();
+            event("Signed " + d.name, me);
+          } else {
+            const blob = (
+              await q("SELECT data FROM files WHERE org=? AND id=?", [
+                org,
+                d.id,
+              ])
+            )[0];
+            result.download = {
+              name: d.filename || d.name + ".txt",
+              data:
+                blob?.data ||
+                Buffer.from(
+                  (d.body || "") +
+                    (d.signed
+                      ? "\nSigned by " + d.signed + " on " + d.signedAt
+                      : ""),
+                ).toString("base64"),
+            };
+            event("Downloaded " + d.name, me);
+          }
+          break;
+        }
+        case "ask": {
+          check(w.assistant);
+          const question = str.parse(raw.question),
+            limit = plan === "Start" ? 1 : plan === "Growth" ? 200 : 1000;
+          check(
+            w.queries.filter((x) =>
+              x.at.startsWith(today.slice(0, plan === "Start" ? 10 : 7)),
+            ).length < limit,
+            "Workspace query limit reached.",
+            429,
+          );
+          check(
+            !/\b(hire|fire|promote|terminate|salary|compensation|dismiss|layoff|hiring|firing)\b/i.test(
+              question,
+            ),
+            "For staffing and compensation decisions, speak to your HR team.",
+            400,
+          );
+          const terms =
+            question
+              .toLowerCase()
+              .match(/[a-z]{4,}/g)
+              ?.filter(
+                (s) =>
+                  ![
+                    "what",
+                    "when",
+                    "many",
+                    "does",
+                    "have",
+                    "with",
+                    "from",
+                    "that",
+                    "this",
+                  ].includes(s),
+              ) || [];
+          const hits = w.docs
+            .filter((d) => !d.person && d.body)
+            .flatMap((d) =>
+              d.body!.split(/(?<=[.!?])\s+|\n/).map((line) => ({
                 source: d.name,
                 line,
                 score: terms.filter((t) =>
                   line.toLowerCase().includes(t.replace(/s$/, "")),
                 ).length,
               })),
-          )
-          .sort((a, b) => b.score - a.score);
-        result.answer = /balance|remaining/i.test(question)
-          ? "You have " +
-            available(w, me, "Annual leave", today) +
-            " days of annual leave available.\nSource · Leave balances"
-          : await policyAnswer(question, hits, !demo);
-        w.queries.unshift({
-          at: now(),
-          person: me.id,
-          question,
-          answer: result.answer,
-        });
-        break;
-      }
-      case "portal":
-        check(owner && !demo && w.customer);
-        return { url: await portal(w, base) };
-      case "plan": {
-        check(owner);
-        const chosen = z.enum(["Start", "Growth", "Scale"]).parse(raw.plan),
-          annual = z.boolean().parse(raw.annual);
-        if (chosen === "Growth")
-          check(
-            w.people.filter(
-              (p) => !p.archived && ["Admin", "Owner"].includes(p.role),
-            ).length <= 5,
-            "Growth supports up to five administrators.",
-            409,
-          );
-        if (!demo && w.subscription) return { url: await portal(w, base) };
-        if (!demo && chosen !== "Start")
-          return {
-            url: await checkout(w, org, chosen, annual, base, me.email),
-          };
-        if (chosen === "Start")
-          check(
-            w.people.filter((p) => !p.archived && !p.contractor).length <= 10 &&
-              w.people.filter((p) => !p.archived && p.role === "Admin")
-                .length === 0,
-            "Start supports 10 employees and one administrator.",
-            409,
-          );
-        w.plan = chosen;
-        w.annual = annual;
-        w.trial = "";
-        if (demo && chosen !== "Start")
-          w.invoices.unshift({
-            id: uid(),
-            plan: chosen,
-            amount: bill(w, chosen, annual),
+            )
+            .sort((a, b) => b.score - a.score);
+          result.answer = /balance|remaining/i.test(question)
+            ? "You have " +
+              available(w, me, "Annual leave", today) +
+              " days of annual leave available.\nSource · Leave balances"
+            : await policyAnswer(question, hits, !demo);
+          w.queries.unshift({
             at: now(),
+            person: me.id,
+            question,
+            answer: result.answer,
           });
-        event("Changed plan to " + chosen);
-        break;
+          break;
+        }
+        case "portal":
+          check(owner && !demo && w.customer);
+          return { url: await portal(w, base) };
+        case "plan": {
+          check(owner);
+          const chosen = z.enum(["Start", "Growth", "Scale"]).parse(raw.plan),
+            annual = z.boolean().parse(raw.annual);
+          if (chosen === "Growth")
+            check(
+              w.people.filter(
+                (p) => !p.archived && ["Admin", "Owner"].includes(p.role),
+              ).length <= 5,
+              "Growth supports up to five administrators.",
+              409,
+            );
+          if (!demo && w.subscription) return { url: await portal(w, base) };
+          if (!demo && chosen !== "Start")
+            return {
+              url: await checkout(w, org, chosen, annual, base, me.email),
+            };
+          if (chosen === "Start")
+            check(
+              w.people.filter((p) => !p.archived && !p.contractor).length <=
+                10 &&
+                w.people.filter((p) => !p.archived && p.role === "Admin")
+                  .length === 0,
+              "Start supports 10 employees and one administrator.",
+              409,
+            );
+          w.plan = chosen;
+          w.annual = annual;
+          w.trial = "";
+          if (demo && chosen !== "Start")
+            w.invoices.unshift({
+              id: uid(),
+              plan: chosen,
+              amount: bill(w, chosen, annual),
+              at: now(),
+            });
+          event("Changed plan to " + chosen);
+          break;
+        }
+        case "export":
+          check(admin);
+          if (raw.report === "Activity log")
+            check(
+              plan === "Scale" || plan === "Enterprise",
+              "Activity exports require Scale.",
+            );
+          event("Exported " + str.parse(raw.report));
+          break;
+        case "backup":
+          check(owner);
+          event("Exported workspace data");
+          result.backup = {
+            workspace: w,
+            files: await q("SELECT id,data FROM files WHERE org=?", [org]),
+          };
+          break;
+        default:
+          throw new Fault("Unknown action.");
       }
-      case "export":
-        check(admin);
-        if (raw.report === "Activity log")
-          check(
-            plan === "Scale" || plan === "Enterprise",
-            "Activity exports require Scale.",
-          );
-        event("Exported " + str.parse(raw.report));
-        break;
-      case "backup":
-        check(owner);
-        event("Exported workspace data");
-        result.backup = {
-          workspace: w,
-          files: await q("SELECT id,data FROM files WHERE org=?", [org]),
-        };
-        break;
-      default:
-        throw new Fault("Unknown action.");
-    }
     if (!["state", "read"].includes(action)) await save(q, org, w);
     return {
       ...result,

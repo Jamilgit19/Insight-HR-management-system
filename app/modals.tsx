@@ -39,6 +39,8 @@ import {
   type Payload,
 } from "./ui";
 import { pages } from "./dashboard";
+import { HiringDialog } from "./hiring-dialog";
+import { stamp, live } from "@/lib/recruiting";
 import { hours } from "./pages";
 export function Modals({
   error,
@@ -162,6 +164,7 @@ export function Modals({
     if (modal === "factor" && !w.factor)
       run("setup", {}, "", true).then((r) => pairing(r?.setup));
   }, []);
+  if (modal.startsWith("hire.")) return <HiringDialog error={error} />;
   switch (modal) {
     case "search":
       return show(
@@ -1231,6 +1234,9 @@ export function Modals({
     }
     case "notifications": {
       const reminders = [
+        ...(w.hiring?.meetings || [])
+          .filter((m) => m.panel.includes(me.id) && live(m))
+          .map((m) => [m.round, stamp(m.start), "recruiting"]),
         ...w.flows.flatMap((f) =>
           f.tasks
             .filter((t) => t.owner === me.id && !t.done)
