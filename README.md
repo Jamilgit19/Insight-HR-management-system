@@ -118,3 +118,11 @@ This is a local MVP. Live Google Drive, email, Stripe, PostgreSQL and optional l
 Later roadmap work includes full review cycles, advanced workflows, generative writing, enterprise SSO, Slack and Teams, payroll-provider connectors and dedicated legal pages. Payroll processing and tax filing are outside this app. The public site omits unverified customer logos and testimonials.
 
 
+
+## HR calendar
+
+Open [Calendar](http://127.0.0.1:3210/demo/calendar) from the workspace sidebar. The day, workweek and full-week views use the browser's time zone. The lime highlight marks the first ongoing or upcoming scheduled event matching your filters. Choose a date in the header to focus on that day. Select an all-day cell to see approved leave, holidays and deadlines.
+
+Owners and admins can select an empty time slot or **New event**, enter a location or HTTPS meeting link, and set visibility for everyone or selected employees plus admins. Calendar visibility does not send invitations. Select a saved event to edit or delete it. Manage interviews in Recruiting and leave in Leave. Demo-only example meetings are read-only and appear in the current week.
+
+With the local preview running and Chrome installed, run `node tests/calendar.cjs` to check the calendar workflow. Run `npm test` for permission and time-layout tests.

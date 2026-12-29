@@ -8,6 +8,7 @@ import {
   Bell,
   Building2,
   CalendarDays,
+  CalendarRange,
   ChartNoAxesCombined,
   ChevronDown,
   ChevronLeft,
@@ -37,6 +38,7 @@ export const pages = [
   ["employees", "Employees", UsersRound],
   ["onboarding", "Onboarding", UserRoundPlus],
   ["leave", "Leave", CalendarDays],
+  ["calendar", "Calendar", CalendarRange],
   ["attendance", "Attendance", Clock3],
   ["documents", "Documents", FolderClosed],
   ["performance", "Performance", Target],
@@ -111,11 +113,11 @@ export function Shell({ children }: { children: ReactNode }) {
             Search...<kbd>⌘ K</kbd>
           </button>
           <h5>Main</h5>
-          {nav(0, 8)}
+          {nav(0, 9)}
           {admin && (
             <>
               <h5>Manage</h5>
-              {nav(8, pages.length)}
+              {nav(9, pages.length)}
             </>
           )}
         </div>

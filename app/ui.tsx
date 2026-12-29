@@ -49,6 +49,7 @@ export type Context = {
   page: string;
   active: Person[];
   busy: boolean;
+  error?: string;
   modal: string;
   record: string;
   go: (page: string) => void;

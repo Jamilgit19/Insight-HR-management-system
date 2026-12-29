@@ -156,6 +156,7 @@ export default function Workspace({
         page,
         modal,
         record,
+        error,
         busy,
         run,
         open,
