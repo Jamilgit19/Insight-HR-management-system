@@ -38,6 +38,7 @@ import {
   verify,
   type Query,
 } from "./storage";
+import { eventKinds } from "./model";
 import { randomUUID as uid } from "node:crypto";
 import { checkout, portal } from "./billing";
 
@@ -83,6 +84,9 @@ export function visible(
   if (w.trial && w.trial <= iso()) clean.plan = "Start";
   return {
     ...clean,
+    schedule: (w.schedule ?? []).filter(
+      (e) => admin || !e.attendees.length || e.attendees.includes(me.id),
+    ),
     hiring: hiringView(w, me),
     me: me.id,
     org,
@@ -598,6 +602,41 @@ async function processRequest(
             Object.assign(old, { days: policy.days, monthly: policy.monthly });
           else w.policies.push(policy);
           event("Updated " + policy.name + " policy");
+          break;
+        }
+        case "calendar.delete":
+        case "calendar.save": {
+          check(admin);
+          const entries = (w.schedule ??= []);
+          const old = entries.find((e) => e.id === raw.id);
+          if (raw.id !== undefined || action === "calendar.delete")
+            check(old, "Event no longer available.", 404);
+          if (action === "calendar.delete") {
+            w.schedule = entries.filter((e) => e !== old);
+            event("Removed a calendar event");
+            break;
+          }
+          const data = z
+            .object({
+              title: str,
+              kind: z.enum(eventKinds),
+              start: z.iso.datetime(),
+              end: z.iso.datetime(),
+              place: z.string().trim().max(500),
+              attendees: z.array(key).max(500),
+            })
+            .parse(raw);
+          const duration = Date.parse(data.end) - Date.parse(data.start);
+          check(
+            duration > 0 && duration <= 86400000,
+            "Choose an end time within 24 hours of the start.",
+            400,
+          );
+          data.attendees = [...new Set(data.attendees)];
+          data.attendees.forEach(target);
+          if (old) Object.assign(old, data);
+          else entries.push({ ...data, id: uid() });
+          event(old ? "Updated a calendar event" : "Created a calendar event");
           break;
         }
         case "holiday":

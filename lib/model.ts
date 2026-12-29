@@ -66,7 +66,25 @@ export type Goal = {
   feedback: string;
   rating: number;
 };
+export const eventKinds = [
+  "Team meeting",
+  "Training",
+  "Onboarding",
+  "Review",
+  "Payroll",
+  "Company event",
+] as const;
+export type CalendarEntry = {
+  id: string;
+  title: string;
+  kind: (typeof eventKinds)[number];
+  start: string;
+  end: string;
+  place: string;
+  attendees: string[];
+};
 export type Workspace = {
+  schedule?: CalendarEntry[];
   hiring?: import("./recruiting").Hiring;
   name: string;
   demo: boolean;

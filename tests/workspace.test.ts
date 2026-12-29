@@ -517,3 +517,42 @@ test("Drive folder settings and applicant call history are restricted to the cor
     delete process.env.INSIGHT_DRIVE_ORG;
   }
 });
+
+test("calendar events respect company boundaries, audiences, roles and time ranges", async () => {
+  const s = await owner("CedarCalendar"),
+    other = await owner("WillowCalendar");
+  const a = await addPerson(s, "Employee", "staff1@example.com"),
+    b = await addPerson(s, "Employee", "staff2@example.com");
+  const data = {
+    title: "Mentoring",
+    kind: "Training",
+    start: "2027-01-02T10:00:00.000Z",
+    end: "2027-01-02T11:00:00.000Z",
+    attendees: [a.id],
+    place: "Studio",
+  };
+  await assert.rejects(request(a.s, "calendar.save", data));
+  await assert.rejects(
+    request(s, "calendar.save", { ...data, end: data.start }),
+  );
+  await assert.rejects(
+    request(s, "calendar.save", {
+      ...data,
+      attendees: [(await get(other)).me],
+    }),
+  );
+  await request(s, "calendar.save", data);
+  const { id } = (await get(a.s)).schedule![0];
+  assert.equal((await get(b.s)).schedule?.length, 0);
+  assert.equal((await get(other)).schedule?.length, 0);
+  await assert.rejects(request(a.s, "calendar.delete", { id }));
+  await request(s, "calendar.save", {
+    ...data,
+    id,
+    title: "Workshop",
+    attendees: [],
+  });
+  assert.equal((await get(b.s)).schedule![0].title, "Workshop");
+  await request(s, "calendar.delete", { id });
+  assert.equal((await get(s)).schedule?.length, 0);
+});
