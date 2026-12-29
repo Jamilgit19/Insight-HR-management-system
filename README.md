@@ -126,3 +126,15 @@ Open [Calendar](http://127.0.0.1:3210/demo/calendar) from the workspace sidebar.
 Owners and admins can select an empty time slot or **New event**, enter a location or HTTPS meeting link, and set visibility for everyone or selected employees plus admins. Calendar visibility does not send invitations. Select a saved event to edit or delete it. Manage interviews in Recruiting and leave in Leave. Demo-only example meetings are read-only and appear in the current week.
 
 With the local preview running and Chrome installed, run `node tests/calendar.cjs` to check the calendar workflow. Run `npm test` for permission and time-layout tests.
+
+## HR tasks
+
+Open [Tasks](http://127.0.0.1:3210/demo/tasks) to see the five stages of work. Owners and admins can create, edit, assign, archive and restore tasks. Other employees see their active assignments and can update status, check steps and post comments. Everyone with access to a task can read its earlier activity, including comments made before reassignment.
+
+- Select a summary card to filter by open work, upcoming deadlines, overdue work or completion. The totals cover all active tasks visible to you. Due soon covers today and the next six days, using the workspace date in UTC.
+- Drag a card between columns or use the status selector in task details. Moving to Done completes remaining steps. Undo is available for eight seconds and restores the previous checklist. Unchecking a completed step reopens the task.
+- Use the list for narrow screens. Search by task title, description, assignee, category, status or checklist text. Open Filters to change category, assignee, priority or sort order.
+- Active unfinished tasks appear under Task due in Calendar. Open a calendar item and choose Open tasks to view the linked record. Existing onboarding checklists remain in Onboarding and have separate calendar links.
+- Reload if a teammate saved a newer version. A stale edit cannot overwrite it. Task assignment is in-app only and does not send SMS or email.
+
+Run `node tests/tasks.cjs` with Chrome installed and the local preview running for an end-to-end demo check.
