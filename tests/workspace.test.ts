@@ -556,3 +556,63 @@ test("calendar events respect company boundaries, audiences, roles and time rang
   await request(s, "calendar.delete", { id });
   assert.equal((await get(s)).schedule?.length, 0);
 });
+
+test("task board scopes assignments, rejects stale writes and syncs progress", async () => {
+  const s = await owner("BoardOwner"),
+    other = await owner("DifferentBoard");
+  const a = await addPerson(s, "Employee", "taskstaff@example.com"),
+    b = await addPerson(s, "Employee", "otherstaff@example.com");
+  const data = {
+    title: "Hiring brief",
+    description: "Complete brief",
+    area: "Hiring",
+    phase: "To do",
+    due: iso(),
+    owner: a.id,
+    priority: "High",
+    steps: ["Draft brief", "Submit brief"],
+  };
+  await assert.rejects(request(a.s, "board.create", data));
+  await assert.rejects(
+    request(s, "board.create", { ...data, owner: (await get(other)).me }),
+  );
+  await request(s, "board.create", data);
+  const { id } = (await get(a.s)).board![0];
+  assert.equal((await get(other)).board!.length, 0);
+  assert.equal((await get(b.s)).board!.length, 0);
+  await assert.rejects(
+    request(b.s, "board.move", { id, phase: "Done", version: 1 }),
+  );
+  await assert.rejects(request(a.s, "board.edit", { ...data, id, version: 1 }));
+  await request(a.s, "board.step", { id, version: 1, index: 0, done: true });
+  await assert.rejects(
+    request(s, "board.move", { id, version: 1, phase: "Done" }),
+  );
+  await request(a.s, "board.comment", {
+    id,
+    version: 2,
+    text: "Draft finished",
+  });
+  await request(a.s, "board.move", { id, version: 3, phase: "Done" });
+  let task = (await get(s)).board![0];
+  assert.ok(task.steps.every((x) => x.done));
+  assert.equal(task.history[1].text, "Draft finished");
+  await request(s, "board.move", {
+    id,
+    phase: "In progress",
+    version: 4,
+    restoreSteps: [true, false],
+  });
+  await request(s, "board.edit", { ...data, id, version: 5, owner: b.id });
+  assert.equal((await get(a.s)).board!.length, 0);
+  task = (await get(b.s)).board![0];
+  assert.deepEqual(
+    task.steps.map((x) => x.done),
+    [true, false],
+  );
+  await assert.rejects(request(b.s, "board.archive", { id, version: 6 }));
+  await request(s, "board.archive", { id, version: 6 });
+  assert.equal((await get(b.s)).board!.length, 0);
+  await request(s, "board.restore", { id, version: 7 });
+  assert.equal((await get(b.s)).board!.length, 1);
+});

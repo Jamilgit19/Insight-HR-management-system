@@ -38,6 +38,8 @@ import {
   verify,
   type Query,
 } from "./storage";
+import { board } from "./board";
+import { updateBoard } from "./board-actions";
 import { eventKinds } from "./model";
 import { randomUUID as uid } from "node:crypto";
 import { checkout, portal } from "./billing";
@@ -84,6 +86,9 @@ export function visible(
   if (w.trial && w.trial <= iso()) clean.plan = "Start";
   return {
     ...clean,
+    board: board(w, iso()).filter(
+      (t) => admin || (!t.archived && t.owner === me.id),
+    ),
     schedule: (w.schedule ?? []).filter(
       (e) => admin || !e.attendees.length || e.attendees.includes(me.id),
     ),
@@ -294,6 +299,7 @@ async function processRequest(
       const org = uid(),
         w = sample(today);
       await scope(q, org);
+      w.board = board(w, today);
       await save(q, org, w);
       await q("INSERT INTO accounts(org,person,email,pass) VALUES(?,?,?,'')", [
         org,
@@ -426,7 +432,15 @@ async function processRequest(
       limits();
       return p;
     };
-    if (action.startsWith("hire."))
+    if (action.startsWith("board.")) {
+      const task = updateBoard(w, me, raw, today);
+      event(
+        "Task · " +
+          task.title +
+          " · " +
+          (task.history[0].comment ? "New comment" : task.history[0].text),
+      );
+    } else if (action.startsWith("hire."))
       Object.assign(result, await changeHiring(w, me, org, q, raw));
     else
       switch (action) {
@@ -443,6 +457,7 @@ async function processRequest(
         case "reset": {
           check(demo && owner);
           const seed = sample(today);
+          seed.board = board(seed, today);
           await q("DELETE FROM files WHERE org=?", [org]);
           await save(q, org, seed);
           return { view: visible(seed, seed.people[0], org, "") };

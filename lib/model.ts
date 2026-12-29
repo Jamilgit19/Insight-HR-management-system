@@ -84,6 +84,7 @@ export type CalendarEntry = {
   attendees: string[];
 };
 export type Workspace = {
+  board?: import("./board").WorkItem[];
   schedule?: CalendarEntry[];
   hiring?: import("./recruiting").Hiring;
   name: string;
