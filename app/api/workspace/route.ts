@@ -69,7 +69,23 @@ export async function POST(req: NextRequest) {
         },
         { status: 400 },
       );
-    console.error(e instanceof Error ? e.name : "Error");
+    // Keep raw connection strings, query parameters and HR data out of logs.
+    const code = e instanceof Error && "code" in e ? String(e.code) : "";
+    const reason = e instanceof Error ? e.message : "";
+    console.error("Workspace request failed", {
+      code: /^[A-Z0-9_]{3,50}$/.test(code) ? code : "UNKNOWN",
+      category: /timeout|timed out/i.test(reason)
+        ? "timeout"
+        : /tenant or user not found/i.test(reason)
+          ? "pooler tenant"
+          : /password authentication/i.test(reason)
+            ? "database login"
+            : /certificate/i.test(reason)
+              ? "TLS certificate"
+              : /permission denied/i.test(reason)
+                ? "database permissions"
+                : "other",
+    });
     return NextResponse.json(
       {
         error:
