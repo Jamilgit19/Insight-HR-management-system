@@ -1,5 +1,11 @@
 # Insight HR
 
+[![Watch the 30-second Insight HR product tour](docs/Insight-HR-Cover.png)](https://raw.githubusercontent.com/Jamilgit19/Insight-HR-management-system/main/docs/Insight-HR-Promo.mp4)
+
+**[Watch the product tour](https://raw.githubusercontent.com/Jamilgit19/Insight-HR-management-system/main/docs/Insight-HR-Promo.mp4)** · 30 seconds · 1080p · [MP4 file on GitHub](docs/Insight-HR-Promo.mp4)
+
+See how HR teams track attendance, review CVs, schedule interviews, and move tasks from review to done.
+
 Insight is a runnable HR SaaS MVP for small teams. It uses Next.js App Router, TypeScript, React, Lucide icons, Inter and Plus Jakarta Sans. The light dashboard and public site follow the supplied Insight reference. All demo people, activity and company details are fictional. Demo portraits come from [Random User](https://randomuser.me/photos) and are only used as sample avatars. Replace or license sample content before a public release.
 
 ## Open the preview
