@@ -300,7 +300,7 @@ export function HRCalendar() {
                       key={e.id}
                       className={
                         "hcBlock " +
-                        (e === next ? "lime" : tones[e.kind] || "blue")
+                        (e === next ? "upcoming" : tones[e.kind] || "blue")
                       }
                       style={{
                         height,

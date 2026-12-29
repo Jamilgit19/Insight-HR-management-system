@@ -121,7 +121,7 @@ Later roadmap work includes full review cycles, advanced workflows, generative w
 
 ## HR calendar
 
-Open [Calendar](http://127.0.0.1:3210/demo/calendar) from the workspace sidebar. The day, workweek and full-week views use the browser's time zone. The lime highlight marks the first ongoing or upcoming scheduled event matching your filters. Choose a date in the header to focus on that day. Select an all-day cell to see approved leave, holidays and deadlines.
+Open [Calendar](http://127.0.0.1:3210/demo/calendar) from the workspace sidebar. The day, workweek and full-week views use the browser's time zone. The orange highlight marks the first ongoing or upcoming scheduled event matching your filters. Choose a date in the header to focus on that day. Select an all-day cell to see approved leave, holidays and deadlines.
 
 Owners and admins can select an empty time slot or **New event**, enter a location or HTTPS meeting link, and set visibility for everyone or selected employees plus admins. Calendar visibility does not send invitations. Select a saved event to edit or delete it. Manage interviews in Recruiting and leave in Leave. Demo-only example meetings are read-only and appear in the current week.
 

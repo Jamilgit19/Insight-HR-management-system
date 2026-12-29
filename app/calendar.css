@@ -1,13 +1,9 @@
 .hc,
 .hcModal {
-  color-scheme: dark;
-  --lime: #cef451;
-  --rule: #303131;
-  --slate: #191a1a;
-  --secondary: #a8abaa;
-  background: var(--slate);
-  color: #f7f8f7;
-  border: 1px solid #303131;
+  color-scheme: light;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
   border-radius: 18px;
   font-size: 13px;
   letter-spacing: -0.014em;
@@ -15,14 +11,14 @@
 .hc {
   margin-top: 24px;
   overflow: hidden;
-  box-shadow: 0 10px 34px #0b161315;
+  box-shadow: var(--surface-shadow);
 }
 .hc :is(button, select, input),
 .hcModal :is(button, select, input) {
-  background: #262727;
-  border: 1px solid #363838;
+  background: #fff;
+  border: 1px solid #e1e4e9;
   border-radius: 7px;
-  color: #efefef;
+  color: var(--ink);
   min-height: 32px;
   height: auto;
   padding: 6px 10px;
@@ -45,12 +41,12 @@
 }
 .hc button:hover,
 .hcModal button:hover {
-  background-color: #343636;
-  color: white;
+  background-color: var(--paper);
+  color: var(--ink);
 }
 .hc :focus-visible,
 .hcModal :focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--orange);
   outline-offset: -2px;
 }
 .hcTop,
@@ -67,31 +63,35 @@
 .hcTop,
 .hcTools {
   padding: 15px 20px;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--line);
   flex-wrap: wrap;
 }
 .hcTop h1 {
-  font: 650 21px var(--display);
-  color: white;
+  font: 650 23px var(--display);
+  color: var(--ink);
   letter-spacing: -0.045em;
 }
 .hcTop > span {
   font-size: 11px;
-  color: var(--secondary);
+  color: var(--muted);
   margin-right: auto;
 }
 .hc button.hcNew,
 .hcModal button.hcNew {
-  background: #f3f3f2;
-  color: #161717;
-  border: none;
+  background: linear-gradient(180deg, #ff661d, #ff4d10);
+  color: #fff;
+  border: 1px solid #f24a0b;
+  border-radius: 9px;
+  box-shadow:
+    inset 0 1px 1px #ffffff50,
+    0 2px 4px #de4b1321;
   font-weight: 650;
   padding: 8px 13px;
 }
 .hc button.hcNew:hover,
 .hcModal button.hcNew:hover {
-  background: var(--lime);
-  color: #151616;
+  background: #ed490e;
+  color: #fff;
 }
 .hcSoon {
   display: grid;
@@ -100,7 +100,7 @@
   gap: 10px;
   overflow: auto;
   padding: 15px 20px;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--line);
   scrollbar-width: thin;
 }
 .hcSoon button,
@@ -115,8 +115,9 @@
 }
 .hcSoon button {
   padding: 13px 15px;
-  background: #202121;
-  border-color: #303131;
+  background: #fff;
+  box-shadow: var(--surface-shadow);
+  border-color: var(--line);
   border-radius: 11px;
 }
 .hcSoon strong,
@@ -135,7 +136,7 @@
 }
 .hcSoon button > span {
   font-size: 11.5px;
-  color: var(--secondary);
+  color: var(--muted);
   font-weight: 450;
 }
 .hcSoon button > span:last-child {
@@ -144,8 +145,12 @@
   align-items: center;
   gap: 6px;
 }
+.hcSoon button.hcNext {
+  background: var(--soft);
+  border-color: #ffd2bc;
+}
 .hcSoon button.hcNext > span:last-child {
-  color: var(--lime);
+  color: var(--deep);
 }
 .hcSoon svg:last-child {
   margin-left: auto;
@@ -159,7 +164,7 @@
 }
 .hcTools label:first-child {
   margin-right: auto;
-  color: var(--secondary);
+  color: var(--muted);
   flex: 1;
   min-width: 135px;
   gap: 2px;
@@ -171,13 +176,13 @@
   max-width: 240px;
 }
 .hcTools input::placeholder {
-  color: #b6b9b7;
+  color: var(--muted);
 }
 .hcRange {
   gap: 0;
   border-radius: 7px;
-  background: #262727;
-  border: 1px solid #363838;
+  background: #fff;
+  border: 1px solid #e1e4e9;
 }
 .hcRange button {
   border: 0;
@@ -197,7 +202,7 @@
   cursor: pointer;
 }
 .hcRange:focus-within {
-  outline: 1px solid var(--lime);
+  outline: 1px solid var(--orange);
 }
 .hcRange input::-webkit-calendar-picker-indicator {
   position: absolute;
@@ -220,13 +225,13 @@
 }
 .hcEmpty {
   padding: 12px 20px;
-  color: #c5c6c6;
+  color: var(--muted);
 }
 .hcScroll {
   overflow: auto;
   max-height: max(555px, 75vh);
   scrollbar-width: thin;
-  scrollbar-color: #494b4b #1b1c1c;
+  scrollbar-color: #cdd2da var(--paper);
 }
 .hcGrid {
   display: grid;
@@ -236,15 +241,15 @@
   --shift: -14px;
 }
 .hcCol {
-  border-left: 1px solid var(--rule);
+  border-left: 1px solid var(--line);
   min-width: 0;
 }
 .hcAxis {
   position: sticky;
   left: 0;
   z-index: 4;
-  background: var(--slate);
-  color: var(--secondary);
+  background: #fff;
+  color: var(--muted);
   font-size: 10px;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -253,7 +258,7 @@
   display: block;
   height: 78px;
   padding-top: 6px;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--line);
 }
 .hcGrid .hcDay,
 .hcGrid .hcAll {
@@ -261,7 +266,7 @@
   align-items: center;
   justify-content: flex-start;
   gap: 7px;
-  background: var(--slate);
+  background: #fff;
   position: sticky;
   top: 0;
   z-index: 3;
@@ -275,9 +280,9 @@
 .hcGrid .hcAll {
   height: 37px;
   top: 44px;
-  background: #202121;
+  background: var(--paper);
   font-size: 11px;
-  color: #d6d7d7;
+  color: #465064;
   opacity: 1;
   justify-content: space-between;
 }
@@ -285,7 +290,7 @@
 .hcAxis .hcAll {
   justify-content: center;
   padding: 0;
-  color: var(--secondary);
+  color: var(--muted);
   font-size: 10px;
 }
 .hcDay b,
@@ -295,11 +300,11 @@
   font-weight: 600;
 }
 .hcToday .hcDay b {
-  background: var(--lime);
-  color: #182100;
+  background: var(--orange);
+  color: #fff;
 }
 .hcAll b {
-  background: #383938;
+  background: #e9ecf1;
 }
 .hcTimes {
   position: relative;
@@ -310,10 +315,10 @@
   height: 78px;
   width: 100%;
   border: 0;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--line);
   border-radius: 0;
   opacity: 1;
-  color: #a3a6a3;
+  color: var(--muted);
 }
 .hcHour svg {
   opacity: 0;
@@ -326,7 +331,7 @@
   border: 0;
   border-radius: 7px;
   background: var(--fill);
-  color: var(--text, #f4f5f5);
+  color: var(--text, var(--ink));
   padding: 6px 8px;
   gap: 1px;
   border-left: 3px solid var(--stripe);
@@ -339,35 +344,39 @@
   flex-shrink: 0;
 }
 .hcBlock > span:not(.hcFaces) {
-  opacity: 0.76;
+  opacity: 0.9;
   font-size: 10.5px;
 }
 .hcBlock.blue {
-  --fill: #192f41;
-  --stripe: #6eb8fb;
+  --fill: #e9f3ff;
+  --stripe: #5598ed;
+  --text: #214f87;
 }
 .hcBlock.gold {
-  --fill: #3e3015;
-  --stripe: #ffc454;
+  --fill: #fff5db;
+  --stripe: #e9ac35;
+  --text: #774b09;
 }
 .hcBlock.green {
-  --fill: #193524;
-  --stripe: #63db90;
+  --fill: #e4f7ef;
+  --stripe: #39b487;
+  --text: #166448;
 }
 .hcBlock.violet {
-  --fill: #302943;
-  --stripe: #b3a1f6;
+  --fill: #f1edff;
+  --stripe: #9982ec;
+  --text: #58418e;
 }
-.hcBlock.lime {
-  --fill: var(--lime);
-  --stripe: var(--lime);
-  --text: #17210c;
+.hcBlock.upcoming {
+  --fill: #ffe4d4;
+  --stripe: var(--orange);
+  --text: #933609;
 }
 .hcTimes .hcBlock:hover {
   background: var(--fill);
-  color: var(--text, white);
-  filter: brightness(1.14);
-  box-shadow: 0 5px 15px #0003;
+  color: var(--text, var(--ink));
+  filter: saturate(1.15) brightness(0.98);
+  box-shadow: 0 5px 15px #15223815;
   z-index: 1;
 }
 .hcFaces {
@@ -378,14 +387,14 @@
   flex-shrink: 0;
 }
 .hcFaces .avatar {
-  border: 1px solid var(--fill, #1a1b1b);
+  border: 1px solid var(--fill, #fff);
   margin-left: -4px;
   border-radius: 50%;
 }
 .hcNow {
   position: absolute;
   height: 1px;
-  background: var(--lime);
+  background: var(--orange);
   width: 100%;
   left: 0;
   pointer-events: none;
@@ -393,7 +402,7 @@
 .hcNow:before {
   content: "";
   position: absolute;
-  background: var(--lime);
+  background: var(--orange);
   border-radius: 50%;
   width: 7px;
   height: 7px;
@@ -419,12 +428,12 @@
 }
 .hcModal h2 {
   font-size: 21px;
-  color: white;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 .hcModal p {
   margin: 15px 0;
-  color: #d3d5d5;
+  color: #454e60;
   overflow-wrap: anywhere;
 }
 .hcModal form,
@@ -455,7 +464,7 @@
   padding: 12px;
 }
 .hcRow span {
-  color: var(--secondary);
+  color: var(--muted);
 }
 .hcRoster {
   max-height: 130px;
@@ -470,18 +479,18 @@
   width: 16px;
   height: 16px;
   min-height: 16px;
-  accent-color: var(--lime);
+  accent-color: var(--deep);
 }
 .hcButtons {
   justify-content: flex-end;
   flex-wrap: wrap;
 }
 .hcButtons a {
-  color: var(--lime);
+  color: var(--deep);
   margin-right: auto;
 }
 .hcModal [role="alert"] {
-  color: #ffa999;
+  color: #b6212b;
 }
 @keyframes hcArrive {
   from {
@@ -491,7 +500,7 @@
 }
 @keyframes hcPulse {
   50% {
-    box-shadow: 0 0 0 5px #cef45126;
+    box-shadow: 0 0 0 5px #ff531726;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

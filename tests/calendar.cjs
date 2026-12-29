@@ -21,6 +21,16 @@ const { chromium } = require("playwright-core"),
       p.getByRole("button", { name, exact: true }).click();
     await p.goto("http://127.0.0.1:3210/demo/calendar");
     await p.locator(".hcBlock").first().waitFor();
+    const white = async (selector) =>
+      assert.equal(
+        await p
+          .locator(selector)
+          .first()
+          .evaluate((el) => getComputedStyle(el).backgroundColor),
+        "rgb(255, 255, 255)",
+      );
+    await white(".hc");
+    await white(".hcDay");
     await shot("calendar");
     assert.equal(
       await p
@@ -49,6 +59,9 @@ const { chromium } = require("playwright-core"),
     assert.equal(await p.locator(".hcBlock.blue").count(), 0);
     await p.getByLabel("Filter by event type").selectOption("");
     await click("New event");
+    await white("dialog");
+    await white("dialog input");
+    await shot("calendar-editor");
     const title = "Calendar QA " + Date.now();
     await p.getByLabel("Event title").fill(title);
     await click("Save event");
@@ -71,6 +84,7 @@ const { chromium } = require("playwright-core"),
     await p.setViewportSize({ width: 375, height: 876 });
     await p.reload();
     await p.locator(".hcNew").first().waitFor();
+    await white(".hc");
     await shot("calendar-mobile");
     assert.equal(
       await p.evaluate(
