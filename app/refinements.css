@@ -1,0 +1,426 @@
+/* Shared finishing details. Keep all product palette tokens in style.css. */
+:root {
+  --enter-ease: cubic-bezier(0.2, 0.8, 0.25, 1);
+  --surface-shadow: 0 1px 3px #12171d05, 0 5px 16px -9px #12171d0d;
+}
+.logo {
+  font-weight: 740;
+  letter-spacing: -0.055em;
+  gap: 0.31em;
+}
+.logo svg {
+  width: 1.26em;
+  height: 1.26em;
+  filter: drop-shadow(0 2px 2px #de4b131c);
+}
+.logo span {
+  padding-bottom: 0.09em;
+}
+.siteHeader nav button,
+.siteHeader nav a,
+.siteHeader .actions > a:not(.btn) {
+  font-weight: 550;
+}
+.siteHeader .btn,
+.intro .btn {
+  border-radius: 12px;
+}
+.pitch h1 {
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.eyebrow {
+  box-shadow:
+    0 2px 6px #0e121506,
+    inset 0 0 0 2px white;
+}
+.previewFrame {
+  box-shadow:
+    0 4px 10px #12171d04,
+    0 28px 66px -27px #18243826;
+}
+.previewFrame::before {
+  background: #ffffff52;
+  border: 1px solid white;
+  box-shadow: 0 0 0 1px var(--line);
+  z-index: -1;
+}
+.previewScale {
+  position: relative;
+}
+.previewFrame {
+  isolation: isolate;
+}
+.shell:not(.embedded) .card,
+.authBox,
+.featureBlock .productDetail {
+  box-shadow: var(--surface-shadow);
+}
+.shell:not(.embedded) .card {
+  border-radius: 17px;
+}
+.shell:not(.embedded) .heading h1,
+.dialogInner header h2 {
+  font-family: var(--display);
+  font-weight: 730;
+  letter-spacing: -0.042em;
+}
+.shell:not(.embedded) .heading h1 {
+  font-size: clamp(23px, 1.85vw, 29px);
+}
+.shell:not(.embedded) h3,
+.shell:not(.embedded) .chartHead label:first-child select {
+  font-weight: 660;
+}
+.shell:not(.embedded) .sideLinks button:not(.finder) {
+  border-radius: 11px;
+}
+.sideLinks button.active svg:first-child {
+  color: var(--orange);
+  stroke-width: 2.15;
+}
+.sideLinks button.active {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.sideLinks .finder {
+  background: var(--paper);
+  border-color: var(--line);
+}
+.finder kbd {
+  background: #fff;
+}
+.shell:not(.embedded) .rightActions .company {
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  padding: 9px 11px;
+  box-shadow: var(--shadow);
+}
+.shell:not(.embedded) .metric > span {
+  font-weight: 570;
+}
+.shell:not(.embedded) .metric > span svg.lucide {
+  box-sizing: content-box;
+  padding: 7px;
+  margin: -6px -3px -6px 0;
+  border-radius: 10px;
+  background: var(--paper);
+  color: #727b8f;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.metric > strong,
+.rankNo,
+.hireStats strong,
+.balance h2 {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.046em;
+  font-weight: 630;
+}
+.metric small b {
+  font-variant-numeric: tabular-nums;
+}
+.shell:not(.embedded) .people th {
+  background: #f6f7f9;
+}
+.people th:first-child {
+  border-radius: 10px 0 0 10px;
+}
+.people th:last-child {
+  border-radius: 0 10px 10px 0;
+}
+.chart .marker b {
+  box-shadow:
+    0 0 0 2px white,
+    0 0 0 6px #ff53171f;
+}
+.chart .bars > div {
+  border-radius: 6px 6px 3px 3px;
+}
+.dialogInner header {
+  gap: 12px;
+}
+.dialogInner header .icon {
+  background: var(--paper);
+}
+.dialogInner input:not([type="checkbox"]),
+.dialogInner select,
+.dialogInner textarea,
+.authBox input {
+  border-radius: 10px;
+}
+.authBox {
+  border-radius: 24px;
+}
+.tabs button,
+.actions button:not(.plain, .icon, .term),
+.formFooter button {
+  border-radius: 10px;
+}
+.embedded .sideLinks button:not(.finder) {
+  min-height: 32px;
+  padding-block: 6px;
+}
+.embedded .sideFoot {
+  padding-top: 6px;
+}
+.embedded .sideFoot .account {
+  margin-top: 6px;
+}
+.embedded .card {
+  box-shadow: 0 1px 2px #12171d04;
+}
+@media (min-width: 901px) {
+  .shell:not(.embedded) aside {
+    scrollbar-gutter: auto;
+  }
+  .shell:not(.embedded) .sideLinks button:not(.finder),
+  .shell:not(.embedded) .sideFoot button:not(.account) {
+    min-height: 38px;
+    padding-block: 8px;
+  }
+}
+@media (min-width: 901px) and (max-height: 880px) {
+  .shell:not(.embedded) .sideLinks button:not(.finder),
+  .shell:not(.embedded) .sideFoot button:not(.account) {
+    min-height: 33px;
+    padding-block: 6px;
+  }
+  .shell:not(.embedded) aside h5 {
+    margin-block: 16px 6px;
+  }
+  .shell:not(.embedded) .sideFoot {
+    padding-top: 12px;
+  }
+  .shell:not(.embedded) .brandRow {
+    margin-bottom: 6px;
+  }
+  .shell:not(.embedded) .sideFoot .account {
+    padding-block: 12px;
+    margin-top: 6px;
+  }
+}
+@media (max-width: 700px) {
+  .shell:not(.embedded) .bottomNav {
+    box-shadow: 0 -6px 24px #12171d05;
+  }
+  .bottomNav .selected svg {
+    stroke-width: 2.25;
+  }
+  .bottomNav .selected {
+    font-weight: 650;
+  }
+  .bottomNav .selected:before {
+    position: absolute;
+    top: 0;
+    width: 28px;
+    height: 3px;
+    background: var(--orange);
+    border-radius: 0 0 8px 8px;
+    content: "";
+  }
+  .shell:not(.embedded) .card {
+    border-radius: 14px;
+  }
+  .shell:not(.embedded) .heading h1 {
+    font-size: 22px;
+  }
+}
+@keyframes revealPanel {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes enterDialog {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.985);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes riseBar {
+  from {
+    transform: scaleY(0.03);
+  }
+}
+@keyframes traceSeries {
+  from {
+    clip-path: inset(-5px 100% -5px -5px);
+  }
+}
+@keyframes showIndicator {
+  from {
+    transform: scaleX(0.2);
+    opacity: 0;
+  }
+}
+@keyframes showRail {
+  from {
+    transform: scaleY(0.2);
+    opacity: 0;
+  }
+}
+@keyframes enterMenu {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+@keyframes arriveToast {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pitch > div:first-child,
+  .authBox {
+    animation: revealPanel 0.32s var(--enter-ease) backwards;
+  }
+  .pitch > .intro {
+    animation: revealPanel 0.32s 0.055s var(--enter-ease) backwards;
+  }
+  .previewFrame {
+    animation: revealPanel 0.42s 0.09s var(--enter-ease) backwards;
+  }
+  .shell:not(.embedded) .mainBody {
+    animation: revealPanel 0.21s var(--enter-ease);
+  }
+  .sideLinks button.active::before {
+    animation: showRail 0.2s var(--enter-ease);
+  }
+  .bottomNav .selected::before,
+  .hireNav button.chosen::after {
+    animation: showIndicator 0.18s var(--enter-ease);
+  }
+  .shell.mobileOpen aside {
+    animation: enterMenu 0.21s var(--enter-ease);
+  }
+  .scrim,
+  dialog[open]::backdrop {
+    animation: appear 0.17s ease-out;
+  }
+  dialog[open] {
+    animation: enterDialog 0.2s var(--enter-ease);
+  }
+  .toast {
+    animation: arriveToast 0.21s var(--enter-ease);
+  }
+  .review,
+  .firstCall,
+  .recruit > .two,
+  .recruit > .interview,
+  .recruit > .card:not(.hireStats),
+  .productDetail {
+    animation: appear 0.19s ease-out;
+  }
+  .chart .bars > div {
+    transform-origin: center bottom;
+    animation: riseBar 0.42s var(--enter-ease) backwards;
+    animation-delay: calc(60ms + var(--order) * 16ms);
+    transition: height 0.24s var(--enter-ease);
+  }
+  .plot .currentSeries {
+    clip-path: inset(-5px);
+
+    animation: traceSeries 0.62s var(--enter-ease) backwards;
+  }
+  .plot .seriesFill,
+  .plot .marker {
+    animation: appear 0.24s 0.24s ease-out backwards;
+  }
+  .sideLinks button svg,
+  .sideFoot button > svg,
+  .actions a svg,
+  .link svg,
+  .plain svg,
+  .logo .sun,
+  .logo .wing,
+  .metric > span svg,
+  .demoLink svg {
+    transition:
+      transform 0.2s var(--enter-ease),
+      background-color 0.16s,
+      color 0.16s;
+  }
+  .logo .wing {
+    transform-origin: center;
+  }
+  .metric,
+  .primary,
+  .featureTabs button,
+  .hireNav button,
+  .poolRows .listRow,
+  .sideLinks button,
+  .tabs button {
+    transition:
+      color 0.16s,
+      background-color 0.16s,
+      border-color 0.16s,
+      box-shadow 0.2s,
+      translate 0.2s var(--enter-ease);
+  }
+  .people tbody td,
+  .rankLine,
+  .fileLine,
+  .listRow {
+    transition: background-color 0.16s;
+  }
+  input,
+  select,
+  textarea {
+    transition:
+      border-color 0.16s,
+      box-shadow 0.16s;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .logo:hover .sun {
+      transform: translateY(-1.6px);
+    }
+    .logo:hover .wing {
+      transform: translateY(0.8px) scaleX(1.04);
+    }
+    .sideLinks button:hover svg:first-child,
+    .sideFoot button:hover > svg {
+      transform: translateX(2px);
+    }
+    .shell:not(.embedded) button.metric:hover {
+      translate: 0 -2px;
+      box-shadow: 0 8px 22px -8px #1824381f;
+    }
+    .shell:not(.embedded) .metric:hover > span svg.lucide {
+      color: var(--deep);
+      background: var(--soft);
+    }
+    .actions a:hover svg.lucide-arrow-right,
+    .link:hover svg.lucide-arrow-right {
+      transform: translateX(3px);
+    }
+    .actions a:hover svg.lucide-arrow-up-right {
+      transform: translate(1px, -1px);
+    }
+    .demoLink:hover svg {
+      transform: scale(1.1);
+    }
+    .primary:hover:not(:active) {
+      translate: 0 -1px;
+    }
+    .rankLine:not(.titles):hover,
+    .fileLine:hover {
+      background: var(--paper);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button:active,
+  .btn:active {
+    transform: none;
+  }
+  dialog::backdrop {
+    animation: none !important;
+  }
+}

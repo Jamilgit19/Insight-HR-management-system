@@ -1,0 +1,333 @@
+.atsReport {
+  background: #f8f9fb;
+  border: 1px solid #eceff3;
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin: 0 0 22px;
+}
+.atsReport summary {
+  font-size: 13px;
+}
+.atsReport summary svg.lucide {
+  transform: none;
+}
+.atsReport[open] summary {
+  margin-bottom: 15px;
+}
+.quality {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 550;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #a05512;
+}
+.quality.good {
+  color: #127454;
+}
+.quality svg.lucide {
+  width: 15px;
+  height: 15px;
+}
+.passCheck,
+.failCheck {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  margin: 8px 0;
+}
+.passCheck svg {
+  color: var(--green);
+}
+.failCheck svg {
+  color: #c05b14;
+}
+.jobLine {
+  margin-bottom: 16px;
+}
+.jobLine select {
+  width: auto;
+  font-size: 16px;
+  font-weight: 610;
+  min-height: 40px;
+  max-width: 100%;
+}
+.firstCall.card {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr auto;
+  gap: 5%;
+  align-items: center;
+  padding: 24px;
+  margin-bottom: 18px;
+  background: linear-gradient(110deg, #fff6f0, #fff 52%);
+  border-color: #ffd9c6;
+}
+.nextPerson {
+  overflow-wrap: anywhere;
+}
+.callKicker {
+  font-weight: 610;
+  color: #b33e11;
+  font-size: 13px;
+  margin-bottom: 9px;
+}
+.nextPerson h2 {
+  font-size: 26px;
+  margin-bottom: 7px;
+}
+.matchBars {
+  font-size: 12px;
+  color: #444955;
+  display: grid;
+  gap: 14px;
+}
+.blocks {
+  display: flex;
+  gap: 4px;
+  margin-top: 7px;
+}
+.blocks i {
+  background: #edeff3;
+  height: 7px;
+  border-radius: 3px;
+  flex: 1;
+}
+.blocks i.met {
+  background: #ff682f;
+}
+.blocks.preferred i.met {
+  background: #ffb37c;
+}
+.callActions {
+  display: grid;
+  gap: 8px;
+}
+.callCard {
+  padding: 22px;
+}
+.callCard > p {
+  font-size: 13px;
+  margin-top: 8px;
+}
+.queueFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 19px 0;
+}
+.queueFilters .search {
+  flex: 1;
+  min-width: 145px;
+}
+.queueFilters select {
+  width: auto;
+}
+.rankLine {
+  display: grid;
+  grid-template-columns: 5% minmax(0, 1.5fr) 1fr 1fr 0.8fr 99px;
+  gap: 12px;
+  align-items: center;
+  padding: 18px 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.rankLine.titles {
+  border: 0;
+  background: #f6f7f9;
+  color: var(--muted);
+  padding: 11px 10px;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 12px;
+}
+.rankLine:last-child {
+  border: 0;
+}
+.rankNo {
+  font-size: 15px;
+  font-weight: 620;
+  color: #565d67;
+}
+.rankLine button.plain {
+  justify-content: flex-start;
+}
+.rankName {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.rankLine details {
+  font-size: 12px;
+  border-bottom: 0;
+  padding: 0;
+}
+.rankLine details summary {
+  justify-content: start;
+}
+.rankLine details svg.lucide {
+  width: 13px;
+}
+.rankLine details[open] summary svg {
+  transform: rotate(180deg);
+}
+.rankLine details small {
+  overflow-wrap: anywhere;
+}
+.rankLine button:last-child {
+  padding: 7px 10px;
+  font-size: 12px;
+}
+.callStatus {
+  font-size: 12px;
+  color: var(--muted);
+}
+.driveImport,
+.editImport,
+.sourcePanel {
+  display: grid;
+  gap: 14px;
+}
+.driveImport label {
+  font-size: 13px;
+  font-weight: 550;
+  display: grid;
+  gap: 7px;
+}
+.sourcePanel,
+.editImport {
+  padding: 16px;
+  background: #f8f9fb;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+}
+.sourcePanel h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sourcePanel h3 svg {
+  color: var(--orange);
+}
+.sourcePanel p {
+  margin: 0;
+  font-size: 13px;
+}
+.importRows {
+  max-height: 265px;
+  overflow: auto;
+  border-block: 1px solid var(--line);
+}
+.fileLine {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 11px 6px;
+}
+.fileLine + .fileLine {
+  border-top: 1px solid var(--line);
+}
+.fileLine button {
+  flex: 1;
+  justify-content: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.fileLine button span {
+  margin-left: auto;
+  font-size: 12px;
+  color: #515b6d;
+  white-space: nowrap;
+}
+.fileLine button svg {
+  width: 14px;
+}
+.driveImport .formFooter {
+  position: sticky;
+  background: white;
+  bottom: -24px;
+  padding: 15px 0;
+  align-items: center;
+}
+.driveImport .formFooter small {
+  margin-right: auto;
+}
+.driveImport .atsReport {
+  margin: 0;
+}
+@media (max-width: 1150px) {
+  .rankLine {
+    grid-template-columns: 30px minmax(0, 1.3fr) 1fr 1fr 0.8fr 90px;
+    gap: 6px;
+    padding: 15px 2px;
+  }
+  .rankName .monogram {
+    display: none;
+  }
+  .queueFilters select {
+    flex: 1;
+    min-width: 130px;
+  }
+}
+@media (max-width: 740px) {
+  .firstCall.card {
+    padding: 18px;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .callActions {
+    display: flex;
+  }
+  .callActions button {
+    flex: 1;
+  }
+  .callCard {
+    padding: 16px;
+  }
+  .rankLine.titles {
+    display: none;
+  }
+  .rankLine {
+    grid-template-columns: 27px 1fr auto;
+    gap: 12px;
+  }
+  .rankName .monogram {
+    display: grid;
+    width: 30px;
+    height: 30px;
+  }
+  .rankLine details {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .rankLine .quality {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .rankLine button:last-child {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .callStatus {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .driveImport .formFooter {
+    bottom: -16px;
+  }
+  .driveImport,
+  .sourcePanel,
+  .editImport,
+  .driveImport label {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .atsReport summary {
+    flex-wrap: wrap;
+  }
+  .atsReport summary .actions {
+    gap: 4px;
+  }
+  .callList .jobLine select {
+    width: 100%;
+  }
+}
